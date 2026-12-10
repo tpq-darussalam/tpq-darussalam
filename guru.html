@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guru - TPQ Darussalam</title>
+<link rel="icon" href="logo.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#92400e">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial} body{margin:0;background:#fffbeb}
+.header{background:#92400e;color:white;padding:20px;text-align:center}
+.header img{width:80px;height:80px;border-radius:50%;background:white;object-fit:cover}
+.card{background:white;margin:12px;padding:16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+button{width:100%;padding:12px;background:#92400e;color:white;border:0;border-radius:10px;font-weight:bold;cursor:pointer}
+button.gray{background:#e5e7eb;color:#111}
+.tabs{display:flex;gap:8px;padding:10px} .tabs button{flex:1}
+.item{border:1px solid #eee;padding:12px;border-radius:12px;margin:10px 0}
+label{font-size:13px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="header"><img src="logo.png"><h3 style="margin:8px 0 0">Portal Guru</h3><p style="margin:2px;opacity:.9">TPQ Darussalam - Avesa Garden</p></div>
+
+<div id="loginPage" class="card">
+<h3>Login Guru</h3>
+<input id="gUser" placeholder="Username Guru">
+<input id="gPass" type="password" placeholder="Password">
+<button onclick="loginGuru()">Masuk Sebagai Guru</button>
+<p style="font-size:13px;text-align:center">Akun dibuatkan Admin<br><a href="index.html">Login Orang Tua</a></p>
+</div>
+
+<div id="guruPage" style="display:none">
+<div class="card"><h3>Assalamu'alaikum, <span id="namaGuru"></span> 👋</h3><p>Username: <b id="userGuru"></b></p><button class="gray" onclick="logout()">Logout</button></div>
+<div class="tabs"><button onclick="showGuruTab('santri')">Santri Saya</button><button onclick="showGuruTab('pengaturan')">Pengaturan</button></div>
+
+<div id="guru-tab-santri" class="card">
+<h3>Santri Yang Ngaji Sama Saya</h3>
+<p style="font-size:13px;color:#666">Hanya santri yang pilih pengajar = nama kamu</p>
+<input id="cariGuru" placeholder="Cari santri..." oninput="loadSantriGuru()">
+<div id="listSantriGuru"></div>
+</div>
+
+<div id="guru-tab-pengaturan" class="card" style="display:none">
+<h3>⚙️ Pengaturan Akun Saya</h3>
+<label>Nama Lengkap</label><input id="setNama">
+<label>Username</label><input id="setUsername">
+<label>No HP</label><input id="setHp">
+<label>Kelas Yang Diampu</label><input id="setKelas">
+<label>Password Baru</label><input id="setPassword" type="password" placeholder="Kosongkan kalau tidak mau ganti">
+<button onclick="simpanPengaturan()">Simpan Perubahan</button>
+<p style="font-size:12px;color:#888">PENTING: Kalau ganti nama, santri lama tidak akan muncul lagi sampai Admin / Ortu update pengajarnya ke nama baru kamu.</p>
+</div>
+</div>
+
+<script>
+const firebaseConfig = {
+  // GANTI DISINI SAMA PERSIS KAYAK FILE 1
+  apiKey: "AIzaSyDpOb63fi1NYSyS04pTxZ1GA33szvTAc64",
+  authDomain: "tpq-darussalam-8bf4c.firebaseapp.com",
+  projectId: "tpq-darussalam-8bf4c",
+  storageBucket: "tpq-darussalam-8bf4c.firebasestorage.app",
+  messagingSenderId: "138870914077",
+  appId: "1:138870914077:web:992bcbbb48d774d003daf4",
+  measurementId: "G-8LCPSKDRCK"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+let guruData=null, guruId=null;
+
+async function loginGuru(){
+  const u=document.getElementById('gUser').value.trim();
+  const p=document.getElementById('gPass').value.trim();
+  const snap=await db.collection('guru').where('username','==',u).where('password','==',p).get();
+  if(snap.empty) return alert('Username / Password salah! Hubungi Admin.');
+  snap.forEach(d=>{ guruId=d.id; guruData=d.data(); });
+  localStorage.setItem('guruId',guruId);
+  tampilGuru();
+}
+function tampilGuru(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('guruPage').style.display='block';
+  document.getElementById('namaGuru').innerText=guruData.nama;
+  document.getElementById('userGuru').innerText=guruData.username;
+  document.getElementById('setNama').value=guruData.nama;
+  document.getElementById('setUsername').value=guruData.username;
+  document.getElementById('setHp').value=guruData.hp||'';
+  document.getElementById('setKelas').value=guruData.kelas||'';
+  loadSantriGuru();
+}
+async function loadSantriGuru(){
+  const q=document.getElementById('cariGuru')?.value?.toLowerCase()||'';
+  const snap=await db.collection('santri').where('pengajar','==',guruData.nama).get();
+  let h='';
+  snap.forEach(d=>{
+    const s=d.data(); if(q && !s.nama.toLowerCase().includes(q)) return;
+    h+=`<div class="item">
+      <b>${s.nama}</b> - ${s.kelas}<br>
+      <small>Terakhir: ${s.perkembangan||'Belum ada'}</small><br><br>
+      <label>Perkembangan Ngaji Hari Ini</label>
+      <input id="prog-${d.id}" placeholder="Contoh: Iqro 3 Hal 12 - Lancar" value="${s.perkembangan||''}">
+      <label>Catatan Untuk Orang Tua</label>
+      <textarea id="cat-${d.id}" rows="2" placeholder="Contoh: Sudah lancar, besok naik halaman">${s.catatanNgaji||''}</textarea>
+      <button onclick="simpanPerkembangan('${d.id}')">💾 Simpan Perkembangan</button>
+    </div>`;
+  });
+  document.getElementById('listSantriGuru').innerHTML=h||'Belum ada santri yang ngaji sama kamu. Minta orang tua pilih pengajar = nama kamu.';
+}
+async function simpanPerkembangan(id){
+  const prog=document.getElementById('prog-'+id).value;
+  const cat=document.getElementById('cat-'+id).value;
+  await db.collection('santri').doc(id).update({ perkembangan:prog, catatanNgaji:cat, terakhirUpdate:new Date(), updateOleh:guruData.nama });
+  alert('Tersimpan! Orang tua langsung bisa lihat.'); loadSantriGuru();
+}
+async function simpanPengaturan(){
+  const namaBaru=document.getElementById('setNama').value.trim();
+  const userBaru=document.getElementById('setUsername').value.trim();
+  const hpBaru=document.getElementById('setHp').value.trim();
+  const kelasBaru=document.getElementById('setKelas').value.trim();
+  const passBaru=document.getElementById('setPassword').value.trim();
+  if(!namaBaru||!userBaru) return alert('Nama & Username wajib diisi');
+  let upd={ nama:namaBaru, username:userBaru, hp:hpBaru, kelas:kelasBaru };
+  if(passBaru) upd.password=passBaru;
+  await db.collection('guru').doc(guruId).update(upd);
+  guruData={...guruData,...upd};
+  document.getElementById('namaGuru').innerText=namaBaru;
+  alert('Pengaturan tersimpan!');
+  if(passBaru) document.getElementById('setPassword').value='';
+}
+function showGuruTab(t){
+  document.getElementById('guru-tab-santri').style.display=t==='santri'?'block':'none';
+  document.getElementById('guru-tab-pengaturan').style.display=t==='pengaturan'?'block':'none';
+}
+function logout(){ localStorage.clear(); location.reload(); }
+window.onload=async()=>{
+  const id=localStorage.getItem('guruId');
+  if(id){ const d=await db.collection('guru').doc(id).get(); if(d.exists){ guruId=id; guruData=d.data(); tampilGuru(); } }
+}
+</script>
+</body>
+</html>
