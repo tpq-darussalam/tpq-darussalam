@@ -21,7 +21,7 @@ function logout(){ localStorage.clear(); window.location.href='index.html'; }
 function kembaliHome(){
   const u=getUser();
   if(u.role==='ortu') window.location.href='ortu-home.html';
-  if(u.role==='guru') window.location.href='guru-home.html';
+  if(u.role==='guru') window.location.href='guru.html';
   if(u.role==='admin') window.location.href='admin-home.html';
   else window.location.href='index.html';
 }
