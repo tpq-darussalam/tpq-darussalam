@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Profil Admin</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="card"><button class="secondary" onclick="kembaliHome()">← Kembali ke Menu</button><h3>👤 Profil Admin</h3>
+<div style="text-align:center"><img id="fotoBesar" src="logo.png" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #166534;background:white"><br><br><label style="background:#166534;color:white;padding:10px 16px;border-radius:10px;cursor:pointer">📷 Ganti Foto<input type="file" accept="image/*" style="display:none" onchange="preview(this)"></label></div>
+<label>Nama Admin</label><input id="pNama" placeholder="Nama Admin">
+<label>Username Admin (Untuk Login)</label><input id="pUsername" placeholder="Username baru, misal: admin_tpq">
+<label>Password Lama (Wajib Diisi)</label><input id="pPassLama" type="password" placeholder="Isi password lama kamu">
+<label>Password Baru</label><input id="pPassBaru" type="password" placeholder="Isi password baru, kosongkan kalau tidak ganti">
+<label>Ulangi Password Baru</label><input id="pPassBaru2" type="password" placeholder="Ulangi password baru">
+<button class="brown" onclick="simpan()">💾 Simpan Perubahan</button>
+<p id="pesan" style="font-size:13px;color:green"></p>
+<hr><button class="red" onclick="logout()">🚪 Keluar / Log Out</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const u=cekLogin(['admin']); let fotoBaru=null;
+async function loadAdmin(){
+  // Ambil data admin dari koleksi 'akun' yang role-nya admin
+  const snap=await db.collection('akun').where('role','==','admin').limit(1).get();
+  if(!snap.empty){ let d; snap.forEach(x=>{d={id:x.id,...x.data()}}); 
+    localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d));
+    document.getElementById('pNama').value=d.nama||'Admin';
+    document.getElementById('pUsername').value=d.username||'admin';
+    document.getElementById('fotoBesar').src=d.foto||'logo.png';
+    return d;
+  } else {
+    // Kalau belum ada akun admin di database (masih pakai yang lama), isi default
+    document.getElementById('pNama').value='Admin';
+    document.getElementById('pUsername').value='admin';
+    return null;
+  }
+}
+let dataAdmin=null; loadAdmin().then(d=>{ dataAdmin=d; });
+function preview(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=e=>{ fotoBaru=e.target.result; document.getElementById('fotoBesar').src=fotoBaru; }; r.readAsDataURL(f); }
+async function simpan(){
+  const namaBaru=document.getElementById('pNama').value.trim();
+  const userBaru=document.getElementById('pUsername').value.trim();
+  const passLama=document.getElementById('pPassLama').value.trim();
+  const passBaru=document.getElementById('pPassBaru').value.trim();
+  const passBaru2=document.getElementById('pPassBaru2').value.trim();
+  if(!namaBaru||!userBaru) return alert('Nama & Username gak boleh kosong');
+  if(!passLama) return alert('Isi Password Lama dulu buat keamanan');
+  if(passBaru && passBaru!==passBaru2) return alert('Password Baru & Ulangi-nya beda, cek lagi');
+  if(passBaru && passBaru.length < 4) return alert('Password baru minimal 4 huruf');
+
+  // Cek password lama bener gak
+  if(dataAdmin){
+    if(dataAdmin.password !== passLama) return alert('Password Lama salah!');
+  } else {
+    if(passLama !== 'admin123') return alert('Password Lama salah! Password lama kamu masih admin123');
+  }
+
+  let upd={ nama:namaBaru, namaOrtu:namaBaru, username:userBaru };
+  if(passBaru) upd.password=passBaru;
+  if(fotoBaru) upd.foto=fotoBaru;
+
+  if(dataAdmin){
+    // Kalau udah ada di database, update aja
+    await db.collection('akun').doc(dataAdmin.id).update(upd);
+  } else {
+    // Kalau belum ada, bikin baru di database (pindah dari kode ke database)
+    const docRef=await db.collection('akun').add({ role:'admin', ...upd, password: passBaru || 'admin123', createdAt:new Date() });
+    localStorage.setItem('uid',docRef.id);
+  }
+  localStorage.setItem('userData',JSON.stringify({...u.data,...upd}));
+  document.getElementById('pesan').innerText='Berhasil! Username & Password Admin udah ke-ganti. Login berikutnya pakai yang baru ya.';
+  alert('Berhasil! Sekarang logout & login lagi pakai username & password baru.');
+}
+</script></body></html>
