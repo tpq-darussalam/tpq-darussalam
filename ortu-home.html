@@ -1,19 +1,26 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Beranda Ortu</title><link rel="stylesheet" href="style.css"></head>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Beranda Orang Tua</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<div class="card" style="display:flex;align-items:center;gap:12px"><img id="fotoHeader" src="https://via.placeholder.com/60" onclick="window.location.href='ortu-profil.html'" style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #166534;cursor:pointer"><div style="flex:1"><b id="namaHeader"></b><br><small>Orang Tua TPQ Darussalam</small></div></div>
+<!-- KEPALA / PROFIL ORTU - KLIK DISINI -->
+<a href="ortu-profil.html" style="text-decoration:none;color:inherit">
+<div class="card" style="display:flex;align-items:center;gap:12px">
+<img id="fotoOrtu" src="logo.png" style="width:55px;height:55px;border-radius:50%;object-fit:cover;background:white;border:2px solid #166534">
+<div style="flex:1"><b id="namaOrtu">Halo Ayah/Bunda 👋</b><br><small>TPQ Darussalam - Lihat Profil</small></div>
+<div style="font-size:20px;color:#888">›</div>
+</div>
+</a>
+
 <div class="card"><h3 style="margin:0">Menu Utama</h3><div class="menu-grid">
 <a href="ortu-anak.html"><div class="icon">👶</div>Anak Saya</a>
 <a href="ortu-tambah.html"><div class="icon">➕</div>Tambah Anak</a>
 <a href="ortu-pengumuman.html"><div class="icon">📢</div>Pengumuman</a>
-<a href="ortu-profil.html"><div class="icon">👤</div>Profil Saya</a>
 </div></div>
-<div class="card"><h3>📢 Pengumuman Terbaru</h3><div id="pengumumanHome"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script>
 const u=cekLogin(['ortu']);
-document.getElementById('namaHeader').innerText=u.data.namaOrtu||u.data.nama||'Orang Tua';
-document.getElementById('fotoHeader').src=u.data.foto||'https://via.placeholder.com/60';
-(async()=>{ const s=await db.collection('pengumuman').orderBy('createdAt','desc').limit(3).get(); let h=''; s.forEach(d=>{h+=`<p>• ${d.data().isi}</p>`}); document.getElementById('pengumumanHome').innerHTML=h||'Belum ada'; })();
+if(u.data){
+  if(u.data.namaOrtu) document.getElementById('namaOrtu').innerText='Halo '+u.data.namaOrtu+' 👋';
+  if(u.data.foto) document.getElementById('fotoOrtu').src=u.data.foto;
+}
 </script></body></html>
