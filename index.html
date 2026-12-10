@@ -1,88 +1,144 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TPQ Darussalam - Avesa Garden</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPQ Darussalam</title>
 <link rel="icon" href="logo.png">
-<link rel="manifest" href="manifest.json">
-<!-- INI YANG NYAMBUNGIN KE CSS -->
-<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box;font-family:Arial} body{margin:0;background:#f0fdf4}
+.header{background:#166534;color:white;padding:20px;text-align:center}
+.header img{width:90px;height:90px;border-radius:50%;background:white;object-fit:cover}
+.card{background:white;margin:12px;padding:16px;border-radius:14px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+button{width:100%;padding:12px;background:#166534;color:white;border:0;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px 0}
+button.secondary{background:#e5e7eb;color:#111} button.red{background:#dc2626} button.orange{background:#ea580c} button.small{width:auto;padding:8px 12px;font-size:13px} button.brown{background:#92400e}
+.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold} .lunas{background:#dcfce7;color:#166534} .belum{background:#fee2e2;color:#991b1b}
+.item{border:1px solid #eee;padding:12px;border-radius:12px;margin:10px 0} label{font-size:13px;font-weight:bold}
+.tabs{display:flex;gap:6px;overflow-x:auto} .tabs button{white-space:nowrap}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<div class="header"><img src="logo.png"><h2>TPQ Darussalam</h2><p>Musholla Darussalam - Avesa Garden Metland Cikarang</p></div>
+<div class="header"><img src="logo.png"><h2>TPQ Darussalam</h2><p>Musholla Darussalam - Avesa Garden</p></div>
 
-<!-- LOGIN -->
 <div id="loginPage" class="card">
 <h3>Login TPQ Darussalam</h3>
 <input id="loginUser" placeholder="Username">
 <input id="loginPass" type="password" placeholder="Password">
 <button onclick="loginSemua()">Masuk</button>
-<p style="font-size:12px;text-align:center">Orang Tua, Guru & Admin login disini</p>
+<p id="pesanError" style="color:red;font-size:13px"></p>
+<p style="font-size:12px;text-align:center">Admin: admin / admin123</p>
 </div>
 
-<!-- DASHBOARD ORTU -->
 <div id="ortuPage" style="display:none">
 <div class="card"><h3>Halo, <span class="namaLogin"></span> (Orang Tua)</h3><button class="secondary" onclick="logout()">Keluar</button></div>
-<div class="card">
-<h3>👶 Anak Saya</h3><div id="listAnakSaya">Memuat...</div>
-<hr><h3>+ Tambah Anak Baru</h3>
-<label>Nama Anak</label><input id="anakNama" placeholder="Nama anak">
-<label>Kelas</label><select id="anakKelas"><option>Iqro 1-2</option><option>Iqro 3-4</option><option>Iqro 5-6</option><option>Al-Qur'an</option><option>Tahfidz</option></select>
-<label>Tanggal Lahir</label><input id="anakTgl" type="date">
-<button onclick="tambahAnak()">Simpan Data Anak</button>
-</div>
+<div class="card"><h3>👶 Anak Saya</h3><div id="listAnakSaya"></div><hr><h3>+ Tambah Anak</h3><input id="anakNama" placeholder="Nama anak"><select id="anakKelas"><option>Iqro 1-2</option><option>Iqro 3-4</option><option>Iqro 5-6</option><option>Al-Qur'an</option><option>Tahfidz</option></select><input id="anakTgl" type="date"><button onclick="tambahAnak()">Simpan Data Anak</button></div>
 <div class="card"><h3>📢 Pengumuman</h3><div id="pengumumanOrtu"></div></div>
 </div>
 
-<!-- DASHBOARD GURU -->
 <div id="guruPage" style="display:none">
-<div class="card"><h3>Assalamu'alaikum, <span class="namaLogin"></span> (Guru)</h3><button class="secondary" onclick="logout()">Keluar</button></div>
-<div class="tabs" style="padding:10px"><button class="brown" onclick="showGuruTab('santri')">Santri Saya</button><button class="brown" onclick="showGuruTab('pengaturan')">Pengaturan</button></div>
-<div id="guru-tab-santri" class="card"><h3>Santri Yang Ngaji Sama Saya</h3><input id="cariGuru" placeholder="Cari santri..." oninput="loadSantriGuru()"><div id="listSantriGuru"></div></div>
-<div id="guru-tab-pengaturan" class="card" style="display:none"><h3>⚙️ Pengaturan Akun Saya</h3>
-<label>Nama Lengkap</label><input id="setNama"><label>Username</label><input id="setUsername"><label>No HP</label><input id="setHp"><label>Password Baru</label><input id="setPassword" type="password" placeholder="Kosongkan kalau tidak ganti"><button class="brown" onclick="simpanPengaturanGuru()">Simpan Perubahan</button></div>
+<div class="card"><h3>Halo, <span class="namaLogin"></span> (Guru)</h3><button class="secondary" onclick="logout()">Keluar</button></div>
+<div class="card"><h3>Santri Saya</h3><div id="listSantriGuru"></div></div>
+<div class="card"><h3>⚙️ Pengaturan</h3><input id="setNama"><input id="setUsername"><input id="setHp"><input id="setPassword" type="password" placeholder="Password baru, kosongkan kalau tidak ganti"><button class="brown" onclick="simpanPengaturanGuru()">Simpan</button></div>
 </div>
 
-<!-- DASHBOARD ADMIN -->
 <div id="adminPage" style="display:none">
 <div class="card"><h3>Halo Admin 👋</h3><button class="secondary" onclick="logout()">Keluar</button></div>
-<div class="tabs" style="padding:10px">
-<button onclick="showAdminTab('ortu')">Akun Orang Tua</button>
-<button onclick="showAdminTab('pengajar')">Pengajar & Atur Ngaji</button>
-<button onclick="showAdminTab('guru')">Akun Guru</button>
-<button onclick="showAdminTab('santri')">Lihat Santri</button>
-<button onclick="showAdminTab('bayar')">Pembayaran</button>
-<button onclick="showAdminTab('pengumuman')">Pengumuman</button>
-</div>
-<div id="admin-tab-ortu" class="card">
-<h3>Buat Akun Orang Tua</h3>
-<input id="oNama" placeholder="Nama Ayah / Ibu"><input id="oUsername" placeholder="Username"><input id="oPassword" placeholder="Password"><input id="oHp" placeholder="HP WA">
-<button onclick="buatAkunOrtu()">Buat Akun Orang Tua</button><hr><div id="listOrtu"></div>
-</div>
-<div id="admin-tab-pengajar" class="card" style="display:none">
-<h3>1. Tambah Pengajar</h3>
-<input id="pNama" placeholder="Nama Pengajar"><input id="pHp" placeholder="HP Pengajar"><select id="pKelas"><option>Iqro 1-2</option><option>Iqro 3-4</option><option>Iqro 5-6</option><option>Al-Qur'an</option><option>Tahfidz</option></select>
-<button onclick="tambahPengajar()">+ Tambah Pengajar</button>
-<hr><h3>2. Atur Santri - Ngaji Sama Siapa (Admin)</h3>
-<label>Pilih Santri:</label><select id="aturSantri"></select>
-<label>Pindahkan Ke Pengajar:</label><select id="aturPengajar"></select>
-<button class="orange" onclick="aturPengajarSantri()">✅ Simpan</button>
-<hr><h3>3. Daftar Pengajar & Santrinya</h3><div id="listPengajar"></div>
-</div>
-<div id="admin-tab-guru" class="card" style="display:none">
-<h3>Buat Akun Guru</h3>
-<input id="gNama" placeholder="Nama Guru"><input id="gUsername" placeholder="Username Guru"><input id="gPassword" placeholder="Password Awal"><input id="gHp" placeholder="HP Guru">
-<button onclick="buatGuru()">Buat Akun Guru</button><hr><div id="listGuru"></div>
-</div>
-<div id="admin-tab-santri" class="card" style="display:none"><h3>Semua Santri</h3><input id="cariSantri" placeholder="Cari..." oninput="loadSantriAdmin()"><div id="listSantriAdmin"></div></div>
-<div id="admin-tab-bayar" class="card" style="display:none"><h3>Input Pembayaran</h3><select id="bSantri"></select><input id="bBulan" placeholder="Bulan"><input id="bNominal" type="number" placeholder="Nominal"><select id="bStatus"><option>Lunas</option><option>Belum Lunas</option></select><button onclick="tambahBayar()">Simpan Pembayaran</button><div id="listBayar"></div></div>
-<div id="admin-tab-pengumuman" class="card" style="display:none"><h3>Buat Pengumuman</h3><input id="pengIsi" placeholder="Isi pengumuman..."><button onclick="tambahPengumuman()">Kirim</button><div id="listPengumumanAdmin"></div></div>
+<div class="tabs" style="padding:10px"><button onclick="showAdminTab('ortu')">Akun Ortu</button><button onclick="showAdminTab('pengajar')">Pengajar</button><button onclick="showAdminTab('guru')">Akun Guru</button><button onclick="showAdminTab('santri')">Santri</button><button onclick="showAdminTab('bayar')">Bayar</button><button onclick="showAdminTab('pengumuman')">Pengumuman</button></div>
+<div id="admin-tab-ortu" class="card"><h3>Buat Akun Orang Tua</h3><input id="oNama" placeholder="Nama Ayah/Ibu"><input id="oUsername" placeholder="Username"><input id="oPassword" placeholder="Password"><input id="oHp" placeholder="HP"><button onclick="buatAkunOrtu()">Buat Akun Ortu</button><hr><div id="listOrtu"></div></div>
+<div id="admin-tab-pengajar" class="card" style="display:none"><h3>Tambah Pengajar</h3><input id="pNama" placeholder="Nama Pengajar"><input id="pHp" placeholder="HP"><select id="pKelas"><option>Iqro 1-2</option><option>Iqro 3-4</option><option>Iqro 5-6</option><option>Al-Qur'an</option><option>Tahfidz</option></select><button onclick="tambahPengajar()">+ Tambah Pengajar</button><hr><h3>Atur Ngaji Sama Siapa</h3><select id="aturSantri"></select><select id="aturPengajar"></select><button class="orange" onclick="aturPengajarSantri()">Simpan</button><hr><div id="listPengajar"></div></div>
+<div id="admin-tab-guru" class="card" style="display:none"><h3>Buat Akun Guru</h3><input id="gNama" placeholder="Nama Guru"><input id="gUsername" placeholder="Username"><input id="gPassword" placeholder="Password"><input id="gHp" placeholder="HP"><button onclick="buatGuru()">Buat Akun Guru</button><hr><div id="listGuru"></div></div>
+<div id="admin-tab-santri" class="card" style="display:none"><h3>Semua Santri</h3><div id="listSantriAdmin"></div></div>
+<div id="admin-tab-bayar" class="card" style="display:none"><h3>Pembayaran</h3><select id="bSantri"></select><input id="bBulan" placeholder="Bulan"><input id="bNominal" type="number" placeholder="Nominal"><select id="bStatus"><option>Lunas</option><option>Belum Lunas</option></select><button onclick="tambahBayar()">Simpan</button><div id="listBayar"></div></div>
+<div id="admin-tab-pengumuman" class="card" style="display:none"><h3>Pengumuman</h3><input id="pengIsi" placeholder="Isi..."><button onclick="tambahPengumuman()">Kirim</button><div id="listPengumumanAdmin"></div></div>
 </div>
 
-<!-- INI YANG NYAMBUNGIN KE FIREBASE & KE FILE JS -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="script.js"></script>
+<script>
+// ===== GANTI DISINI - COPY DARI FIREBASE =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDpOb63fi1NYSyS04pTxZ1GA33szvTAc64",
+  authDomain: "tpq-darussalam-8bf4c.firebaseapp.com",
+  projectId: "tpq-darussalam-8bf4c",
+  storageBucket: "tpq-darussalam-8bf4c.firebasestorage.app",
+  messagingSenderId: "138870914077",
+  appId: "1:138870914077:web:992bcbbb48d774d003daf4",
+  measurementId: "G-8LCPSKDRCK"
+};
+// ===== SAMPAI SINI =====
+console.log("File ke-load!");
+try{ firebase.initializeApp(firebaseConfig); }catch(e){ document.getElementById('pesanError').innerText = "Error Firebase: " + e.message; }
+const db = firebase.firestore();
+let currentRole=null, currentId=null, currentData=null;
+
+async function loginSemua(){
+  document.getElementById('pesanError').innerText = "Sedang mengecek...";
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  if(!u||!p){ document.getElementById('pesanError').innerText="Isi username & password dulu"; return; }
+  if(u==='admin' && p==='admin123'){ currentRole='admin'; currentData={nama:'Admin'}; localStorage.setItem('role','admin'); tampilHalaman(); return; }
+  try{
+    const snapOrtu=await db.collection('orangtua').where('username','==',u).where('password','==',p).get();
+    if(!snapOrtu.empty){ snapOrtu.forEach(d=>{ currentRole='ortu'; currentId=d.id; currentData=d.data(); }); localStorage.setItem('role','ortu'); localStorage.setItem('uid',currentId); tampilHalaman(); return; }
+    const snapGuru=await db.collection('guru').where('username','==',u).where('password','==',p).get();
+    if(!snapGuru.empty){ snapGuru.forEach(d=>{ currentRole='guru'; currentId=d.id; currentData=d.data(); }); localStorage.setItem('role','guru'); localStorage.setItem('uid',currentId); tampilHalaman(); return; }
+    document.getElementById('pesanError').innerText="Username / Password salah! Cek di Firebase, ada gak akunnya?";
+  }catch(e){ document.getElementById('pesanError').innerText="ERROR: "+e.message+" - Cek Rules & apiKey!"; }
+}
+function tampilHalaman(){
+  document.getElementById('loginPage').style.display='none';
+  document.querySelectorAll('.namaLogin').forEach(el=>el.innerText=currentData.namaOrtu||currentData.nama||'Admin');
+  if(currentRole==='ortu'){ document.getElementById('ortuPage').style.display='block'; loadAnakSaya(); loadPengumumanOrtu(); }
+  if(currentRole==='guru'){ document.getElementById('guruPage').style.display='block'; document.getElementById('setNama').value=currentData.nama; document.getElementById('setUsername').value=currentData.username; document.getElementById('setHp').value=currentData.hp||''; loadSantriGuru(); }
+  if(currentRole==='admin'){ document.getElementById('adminPage').style.display='block'; loadAdminAll(); }
+}
+function logout(){ localStorage.clear(); location.reload(); }
+async function tambahAnak(){
+  const nama=document.getElementById('anakNama').value.trim(); if(!nama) return alert('Isi nama anak');
+  await db.collection('santri').add({ nama, kelas:document.getElementById('anakKelas').value, tglLahir:document.getElementById('anakTgl').value, pengajar:'', ortuId:currentId, perkembangan:'', catatanNgaji:'', updateOleh:'', createdAt:new Date() });
+  alert('Tersimpan!'); document.getElementById('anakNama').value=''; loadAnakSaya();
+}
+async function loadAnakSaya(){
+  const snap=await db.collection('santri').where('ortuId','==',currentId).get();
+  let h=''; for(const doc of snap.docs){ const s=doc.data(); h+=`<div class="item"><b>${s.nama}</b> - ${s.kelas}<br>Ngaji: <b>${s.pengajar||'Menunggu diatur Admin'}</b><br>Perkembangan: ${s.perkembangan||'Belum ada'}<br>${s.catatanNgaji||''}<br><button class="red small" onclick="hapusAnak('${doc.id}')">Hapus</button></div>`; }
+  document.getElementById('listAnakSaya').innerHTML=h||'Belum ada anak';
+}
+async function hapusAnak(id){ if(confirm('Hapus?')){ await db.collection('santri').doc(id).delete(); loadAnakSaya(); } }
+async function loadPengumumanOrtu(){ const snap=await db.collection('pengumuman').orderBy('createdAt','desc').limit(5).get(); let h=''; snap.forEach(d=>{ h+=`<p>• ${d.data().isi}</p>`; }); document.getElementById('pengumumanOrtu').innerHTML=h||'Belum ada'; }
+async function loadSantriGuru(){
+  const snap=await db.collection('santri').where('pengajar','==',currentData.nama).get();
+  let h=''; snap.forEach(d=>{ const s=d.data(); h+=`<div class="item"><b>${s.nama}</b> - ${s.kelas}<br><input id="prog-${d.id}" value="${s.perkembangan||''}" placeholder="Iqro 3 Hal 12"><textarea id="cat-${d.id}" rows="2">${s.catatanNgaji||''}</textarea><button class="brown" onclick="simpanPerkembangan('${d.id}')">Simpan</button></div>`; });
+  document.getElementById('listSantriGuru').innerHTML=h||'Belum ada santri';
+}
+async function simpanPerkembangan(id){ await db.collection('santri').doc(id).update({ perkembangan:document.getElementById('prog-'+id).value, catatanNgaji:document.getElementById('cat-'+id).value, updateOleh:currentData.nama }); alert('Tersimpan!'); loadSantriGuru(); }
+async function simpanPengaturanGuru(){
+  let upd={ nama:document.getElementById('setNama').value, username:document.getElementById('setUsername').value, hp:document.getElementById('setHp').value };
+  const pw=document.getElementById('setPassword').value; if(pw) upd.password=pw;
+  await db.collection('guru').doc(currentId).update(upd); currentData={...currentData,...upd}; alert('Tersimpan!');
+}
+function showAdminTab(t){ ['ortu','pengajar','guru','santri','bayar','pengumuman'].forEach(x=>{ document.getElementById('admin-tab-'+x).style.display=x===t?'block':'none'; }); }
+function loadAdminAll(){ loadOrtu(); loadPengajar(); loadGuru(); loadSantriAdmin(); loadBayar(); loadPengumumanAdmin(); }
+async function buatAkunOrtu(){ await db.collection('orangtua').add({ namaOrtu:val('oNama'), username:val('oUsername'), password:val('oPassword'), hp:val('oHp'), createdAt:new Date() }); alert('Akun ortu dibuat!'); loadOrtu(); }
+async function loadOrtu(){ const snap=await db.collection('orangtua').orderBy('namaOrtu').get(); let h=''; snap.forEach(d=>{ const o=d.data(); h+=`<div class="item"><div><b>${o.namaOrtu}</b><br><small>User: ${o.username} | Pass: ${o.password}</small></div><button class="red small" onclick="hapusDoc('orangtua','${d.id}')">Hapus</button></div>`; }); document.getElementById('listOrtu').innerHTML=h||'Belum ada'; }
+async function tambahPengajar(){ await db.collection('pengajar').add({ nama:val('pNama'), hp:val('pHp'), kelas:val('pKelas'), createdAt:new Date() }); alert('Ditambahkan'); loadPengajar(); }
+async function loadPengajar(){
+  const snapP=await db.collection('pengajar').orderBy('nama').get(); const snapS=await db.collection('santri').orderBy('nama').get();
+  let html='', optP='<option value="">-- Pilih Pengajar --</option>', optS='<option value="">-- Pilih Santri --</option>';
+  snapP.forEach(docP=>{ const p=docP.data(); optP+=`<option value="${p.nama}">${p.nama}</option>`; let sHtml=''; snapS.forEach(docS=>{ const s=docS.data(); if(s.pengajar===p.nama) sHtml+=`<p>• ${s.nama}</p>`; }); html+=`<div class="item"><div><b>${p.nama}</b><br>${sHtml||'Belum ada santri'}</div><button class="red small" onclick="hapusDoc('pengajar','${docP.id}')">Hapus</button></div>`; });
+  snapS.forEach(d=>{ const s=d.data(); optS+=`<option value="${d.id}">${s.nama} - ${s.pengajar||'Belum diatur'}</option>`; });
+  document.getElementById('listPengajar').innerHTML=html||'Belum ada'; document.getElementById('aturPengajar').innerHTML=optP; document.getElementById('aturSantri').innerHTML=optS;
+}
+async function aturPengajarSantri(){ const sid=document.getElementById('aturSantri').value, peng=document.getElementById('aturPengajar').value; if(!sid||!peng) return alert('Pilih dulu'); await db.collection('santri').doc(sid).update({ pengajar:peng }); alert('Berhasil!'); loadPengajar(); loadSantriAdmin(); }
+async function buatGuru(){ await db.collection('guru').add({ nama:val('gNama'), username:val('gUsername'), password:val('gPassword'), hp:val('gHp'), createdAt:new Date() }); alert('Akun guru dibuat!'); loadGuru(); }
+async function loadGuru(){ const snap=await db.collection('guru').orderBy('nama').get(); let h=''; snap.forEach(d=>{ const g=d.data(); h+=`<div class="item"><div><b>${g.nama}</b><br><small>User: ${g.username} | Pass: ${g.password}</small></div><button class="red small" onclick="hapusDoc('guru','${d.id}')">Hapus</button></div>`; }); document.getElementById('listGuru').innerHTML=h||'Belum ada'; }
+async function loadSantriAdmin(){ const snap=await db.collection('santri').orderBy('nama').get(); let h='', opt='<option value="">-- Pilih Santri --</option>'; snap.forEach(d=>{ const s=d.data(); h+=`<div class="item"><div><b>${s.nama}</b> - ${s.kelas} | Ngaji: ${s.pengajar||'Belum diatur'}</div><button class="red small" onclick="hapusDoc('santri','${d.id}')">Hapus</button></div>`; opt+=`<option value="${d.id}">${s.nama}</option>`; }); document.getElementById('listSantriAdmin').innerHTML=h||'Belum ada'; document.getElementById('bSantri').innerHTML=opt; }
+async function tambahBayar(){ await db.collection('pembayaran').add({ santriId:val('bSantri'), bulan:val('bBulan'), nominal:val('bNominal'), status:val('bStatus'), createdAt:new Date() }); alert('Disimpan'); loadBayar(); }
+async function loadBayar(){ const snap=await db.collection('pembayaran').orderBy('createdAt','desc').limit(20).get(); let h=''; snap.forEach(d=>{ const b=d.data(); h+=`<div class="item"><div>${b.bulan} - Rp ${b.nominal} - ${b.status}</div><button class="red small" onclick="hapusDoc('pembayaran','${d.id}')">Hapus</button></div>`; }); document.getElementById('listBayar').innerHTML=h||'Belum ada'; }
+async function tambahPengumuman(){ await db.collection('pengumuman').add({ isi:val('pengIsi'), createdAt:new Date() }); alert('Terkirim'); loadPengumumanAdmin(); }
+async function loadPengumumanAdmin(){ const snap=await db.collection('pengumuman').orderBy('createdAt','desc').limit(10).get(); let h=''; snap.forEach(d=>{ h+=`<div class="item"><div>${d.data().isi}</div><button class="red small" onclick="hapusDoc('pengumuman','${d.id}')">Hapus</button></div>`; }); document.getElementById('listPengumumanAdmin').innerHTML=h||'Belum ada'; }
+async function hapusDoc(col,id){ if(confirm('Hapus?')){ await db.collection(col).doc(id).delete(); loadAdminAll(); } }
+function val(id){ return document.getElementById(id).value.trim(); }
+window.onload=async()=>{ const role=localStorage.getItem('role'), uid=localStorage.getItem('uid'); if(role==='admin'){ currentRole='admin'; currentData={nama:'Admin'}; tampilHalaman(); return; } if(role && uid){ const col=role==='ortu'?'orangtua':'guru'; const d=await db.collection(col).doc(uid).get(); if(d.exists){ currentRole=role; currentId=uid; currentData=d.data(); tampilHalaman(); } } }
+</script>
 </body>
-</html>
+  </html>
