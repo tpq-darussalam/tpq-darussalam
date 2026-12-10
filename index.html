@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Login - TPQ Darussalam</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="header"><img src="logo.png"><h2>TPQ Darussalam</h2><p>Avesa Garden Metland Cikarang</p></div>
+<div class="card"><h3>Login TPQ Darussalam</h3><input id="loginUser" placeholder="Username"><input id="loginPass" type="password" placeholder="Password"><button onclick="login()">Masuk</button><p id="pesanError" style="color:red;font-size:13px"></p><p style="font-size:12px;text-align:center">Admin: admin / admin123</p></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+async function login(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  if(!u||!p) return document.getElementById('pesanError').innerText="Isi username & password";
+  if(u==='admin'&&p==='admin123'){ localStorage.setItem('role','admin'); localStorage.setItem('userData',JSON.stringify({nama:'Admin'})); window.location.href='admin-home.html'; return; }
+  const snap=await db.collection('akun').where('username','==',u).where('password','==',p).get();
+  if(!snap.empty){ let d; snap.forEach(x=>{d={id:x.id,...x.data()}}); localStorage.setItem('role',d.role); localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d)); window.location.href = d.role==='ortu' ? 'ortu-home.html' : 'guru-home.html'; return; }
+  const so=await db.collection('orangtua').where('username','==',u).where('password','==',p).get();
+  if(!so.empty){ let d; so.forEach(x=>{d={id:x.id,...x.data(),role:'ortu'}}); localStorage.setItem('role','ortu'); localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d)); window.location.href='ortu-home.html'; return; }
+  const sg=await db.collection('guru').where('username','==',u).where('password','==',p).get();
+  if(!sg.empty){ let d; sg.forEach(x=>{d={id:x.id,...x.data(),role:'guru'}}); localStorage.setItem('role','guru'); localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d)); window.location.href='guru-home.html'; return; }
+  document.getElementById('pesanError').innerText="Username / Password salah!";
+}
+</script></body></html>

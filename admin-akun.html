@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Buat Akun</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="card"><button class="secondary" onclick="kembaliHome()">← Kembali ke Menu</button><h3>👤 Buat Akun Baru</h3>
+<label>Pilih Role Akun:</label><select id="akunRole" onchange="gantiLabel()"><option value="ortu">👶 Orang Tua</option><option value="guru">👳 Guru</option></select>
+<label id="labelNama">Nama Orang Tua (Ayah / Ibu)</label><input id="akunNama" placeholder="Nama lengkap"><label>Username</label><input id="akunUsername" placeholder="Username untuk login"><label>Password</label><input id="akunPassword" placeholder="Password untuk login"><label>No HP / WA</label><input id="akunHp" placeholder="No HP"><button onclick="buatAkun()">✅ Buat Akun</button><p id="pesan" style="font-size:13px;color:green"></p></div>
+<div class="card"><h3>📋 Daftar Semua Akun</h3><div style="display:flex;gap:8px"><button class="secondary small" onclick="filterAkun('semua')">Semua</button><button class="secondary small" onclick="filterAkun('ortu')">👶 Ortu Aja</button><button class="secondary small" onclick="filterAkun('guru')">👳 Guru Aja</button></div><input id="cariAkun" placeholder="Cari nama / username..." oninput="loadAkun()"><div id="listAkun"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+cekLogin(['admin']); let filterSaatIni='semua';
+function gantiLabel(){ const r=document.getElementById('akunRole').value; document.getElementById('labelNama').innerText = r==='ortu' ? 'Nama Orang Tua (Ayah / Ibu)' : 'Nama Guru (SAMA PERSIS dengan di Pengajar)'; }
+async function buatAkun(){
+  const role=document.getElementById('akunRole').value; const nama=document.getElementById('akunNama').value.trim(); const username=document.getElementById('akunUsername').value.trim(); const password=document.getElementById('akunPassword').value.trim(); const hp=document.getElementById('akunHp').value.trim();
+  if(!nama||!username||!password) return alert('Isi Nama, Username & Password dulu');
+  const cek=await db.collection('akun').where('username','==',username).get(); if(!cek.empty) return alert('Username udah dipakai');
+  await db.collection('akun').add({ role, nama, namaOrtu:nama, username, password, hp, foto:'', createdAt:new Date() });
+  if(role==='ortu') await db.collection('orangtua').add({ namaOrtu:nama, username, password, hp, createdAt:new Date() });
+  else await db.collection('guru').add({ nama, username, password, hp, createdAt:new Date() });
+  document.getElementById('pesan').innerText='Berhasil! Akun '+(role==='ortu'?'Orang Tua':'Guru')+' untuk '+nama+' udah dibuat.';
+  ['akunNama','akunUsername','akunPassword','akunHp'].forEach(id=>document.getElementById(id).value=''); loadAkun();
+}
+async function loadAkun(){
+  const q=document.getElementById('cariAkun')?.value?.toLowerCase()||''; const snap=await db.collection('akun').orderBy('nama').get(); let h='';
+  snap.forEach(d=>{ const a=d.data(); if(filterSaatIni!=='semua'&&a.role!==filterSaatIni) return; if(q&&!a.nama.toLowerCase().includes(q)&&!a.username.toLowerCase().includes(q)) return;
+    const icon=a.role==='ortu'?'👶':'👳'; const label=a.role==='ortu'?'Orang Tua':'Guru'; const warna=a.role==='ortu'?'#166534':'#92400e';
+    h+=`<div class="item"><div><b>${icon} ${a.nama}</b> <span style="background:${warna};color:white;padding:2px 8px;border-radius:10px;font-size:11px">${label}</span><br><small>User: ${a.username} | Pass: ${a.password} | HP: ${a.hp||'-'}</small></div><button class="red small" onclick="hapusAkun('${d.id}','${a.username}','${a.role}')">Hapus</button></div>`; });
+  document.getElementById('listAkun').innerHTML=h||'Belum ada akun.';
+}
+function filterAkun(f){ filterSaatIni=f; loadAkun(); }
+async function hapusAkun(id,username,role){ if(!confirm('Hapus akun '+username+'?')) return; await db.collection('akun').doc(id).delete(); const col=role==='ortu'?'orangtua':'guru'; const snap=await db.collection(col).where('username','==',username).get(); snap.forEach(async doc=>{ await db.collection(col).doc(doc.id).delete(); }); loadAkun(); }
+loadAkun(); gantiLabel();
+</script></body></html>

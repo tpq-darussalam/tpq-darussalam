@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Tambah Anak</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="card"><button class="secondary" onclick="kembaliHome()">← Kembali ke Menu</button><h3>➕ Tambah Anak Baru</h3><label>Nama Anak</label><input id="anakNama" placeholder="Nama anak"><label>Kelas</label><select id="anakKelas"><option>Iqro 1-2</option><option>Iqro 3-4</option><option>Iqro 5-6</option><option>Al-Qur'an</option><option>Tahfidz</option></select><label>Tanggal Lahir</label><input id="anakTgl" type="date"><p style="font-size:12px">Pengajar akan diatur Admin.</p><button onclick="simpan()">Simpan Data Anak</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const u=cekLogin(['ortu']);
+async function simpan(){
+  const nama=document.getElementById('anakNama').value.trim(); if(!nama) return alert('Isi nama anak');
+  await db.collection('santri').add({ nama, kelas:document.getElementById('anakKelas').value, tglLahir:document.getElementById('anakTgl').value, pengajar:'', ortuId:u.uid, perkembangan:'', catatanNgaji:'', updateOleh:'', createdAt:new Date() });
+  alert('Tersimpan!'); window.location.href='ortu-anak.html';
+}
+</script></body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Anak Saya</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="card"><button class="secondary" onclick="kembaliHome()">← Kembali ke Menu</button><h3>👶 Anak Saya</h3><p style="font-size:12px">1 Anak = 1 Tabel sendiri.</p><div id="listAnak"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const u=cekLogin(['ortu']);
+async function load(){
+  const snap=await db.collection('santri').where('ortuId','==',u.uid).get();
+  let h=''; for(const doc of snap.docs){ const s=doc.data();
+    const bSnap=await db.collection('pembayaran').where('santriId','==',doc.id).orderBy('createdAt','desc').limit(3).get();
+    let bHtml=''; bSnap.forEach(b=>{ const bb=b.data(); bHtml+=`<tr><td style="padding:8px">${bb.bulan}</td><td style="padding:8px">Rp ${bb.nominal}</td><td style="padding:8px"><span class="badge ${bb.status=='Lunas'?'lunas':'belum'}">${bb.status}</span></td></tr>`; });
+    if(!bHtml) bHtml=`<tr><td colspan="3" style="padding:10px;text-align:center">Belum ada pembayaran</td></tr>`;
+    h+=`<div style="border:2px solid #166534;border-radius:12px;margin:12px 0;overflow:hidden"><div style="background:#166534;color:white;padding:12px"><b>${s.nama}</b> - ${s.kelas}<br><small>Ngaji: ${s.pengajar||'Menunggu diatur Admin'}</small></div><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="background:#dcfce7"><th style="padding:8px;text-align:left">Perkembangan</th><th style="padding:8px;text-align:left">Catatan</th><th style="padding:8px;text-align:left">Oleh</th></tr><tr><td style="padding:8px">${s.perkembangan||'Belum ada'}</td><td style="padding:8px">${s.catatanNgaji||'-'}</td><td style="padding:8px">${s.updateOleh||'-'}</td></tr></table><div style="padding:10px"><b style="font-size:13px">Pembayaran:</b><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="background:#fef3c7"><th style="padding:8px;text-align:left">Bulan</th><th style="padding:8px;text-align:left">Nominal</th><th style="padding:8px;text-align:left">Status</th></tr>${bHtml}</table></div><div style="padding:12px"><button class="red small" onclick="hapus('${doc.id}')">Hapus Anak Ini</button></div></div>`;
+  }
+  document.getElementById('listAnak').innerHTML=h||'Belum ada anak. <a href="ortu-tambah.html">Tambah Anak</a>';
+}
+async function hapus(id){ if(confirm('Hapus anak ini?')){ await db.collection('santri').doc(id).delete(); load(); } }
+load();
+</script></body></html>

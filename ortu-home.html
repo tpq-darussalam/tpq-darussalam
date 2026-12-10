@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Beranda Ortu</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="card" style="display:flex;align-items:center;gap:12px"><img id="fotoHeader" src="https://via.placeholder.com/60" onclick="window.location.href='ortu-profil.html'" style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #166534;cursor:pointer"><div style="flex:1"><b id="namaHeader"></b><br><small>Orang Tua TPQ Darussalam</small></div></div>
+<div class="card"><h3 style="margin:0">Menu Utama</h3><div class="menu-grid">
+<a href="ortu-anak.html"><div class="icon">👶</div>Anak Saya</a>
+<a href="ortu-tambah.html"><div class="icon">➕</div>Tambah Anak</a>
+<a href="ortu-pengumuman.html"><div class="icon">📢</div>Pengumuman</a>
+<a href="ortu-profil.html"><div class="icon">👤</div>Profil Saya</a>
+</div></div>
+<div class="card"><h3>📢 Pengumuman Terbaru</h3><div id="pengumumanHome"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const u=cekLogin(['ortu']);
+document.getElementById('namaHeader').innerText=u.data.namaOrtu||u.data.nama||'Orang Tua';
+document.getElementById('fotoHeader').src=u.data.foto||'https://via.placeholder.com/60';
+(async()=>{ const s=await db.collection('pengumuman').orderBy('createdAt','desc').limit(3).get(); let h=''; s.forEach(d=>{h+=`<p>• ${d.data().isi}</p>`}); document.getElementById('pengumumanHome').innerHTML=h||'Belum ada'; })();
+</script></body></html>

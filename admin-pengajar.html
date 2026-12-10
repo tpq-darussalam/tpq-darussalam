@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pengajar</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="card"><button class="secondary" onclick="kembaliHome()">← Kembali ke Menu</button><h3>1. Tambah Pengajar</h3><input id="pNama" placeholder="Nama Pengajar"><input id="pHp" placeholder="HP"><select id="pKelas"><option>Iqro 1-2</option><option>Iqro 3-4</option><option>Iqro 5-6</option><option>Al-Qur'an</option><option>Tahfidz</option></select><button onclick="tambahPengajar()">+ Tambah Pengajar</button><hr><h3>2. Atur Ngaji Sama Siapa</h3><select id="aturSantri"></select><select id="aturPengajar"></select><button class="orange" onclick="atur()">Simpan</button><hr><h3>3. Daftar Pengajar</h3><div id="listPengajar"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+cekLogin(['admin']);
+async function tambahPengajar(){ const n=document.getElementById('pNama').value.trim(); if(!n) return alert('Isi nama pengajar'); await db.collection('pengajar').add({ nama:n, hp:document.getElementById('pHp').value.trim(), kelas:document.getElementById('pKelas').value, createdAt:new Date() }); alert('Ditambahkan'); loadPengajar(); }
+async function loadPengajar(){ const snapP=await db.collection('pengajar').orderBy('nama').get(); const snapS=await db.collection('santri').orderBy('nama').get(); let html='', optP='<option value="">-- Pilih Pengajar --</option>', optS='<option value="">-- Pilih Santri --</option>'; snapP.forEach(docP=>{ const p=docP.data(); optP+=`<option value="${p.nama}">${p.nama}</option>`; let sHtml=''; snapS.forEach(docS=>{ const s=docS.data(); if(s.pengajar===p.nama) sHtml+=`<p>• ${s.nama} <button class="red small" onclick="lepas('${docS.id}')">Lepas</button></p>`; }); html+=`<div class="item"><div><b>${p.nama}</b> - ${p.kelas}<br>${sHtml||'Belum ada santri'}</div><button class="red small" onclick="hapus('pengajar','${docP.id}')">Hapus Pengajar</button></div>`; }); snapS.forEach(d=>{ const s=d.data(); optS+=`<option value="${d.id}">${s.nama} - ${s.pengajar||'Belum diatur'}</option>`; }); document.getElementById('listPengajar').innerHTML=html||'Belum ada'; document.getElementById('aturPengajar').innerHTML=optP; document.getElementById('aturSantri').innerHTML=optS; }
+async function atur(){ const sid=document.getElementById('aturSantri').value, peng=document.getElementById('aturPengajar').value; if(!sid||!peng) return alert('Pilih dulu'); await db.collection('santri').doc(sid).update({ pengajar:peng }); alert('Berhasil!'); loadPengajar(); }
+async function lepas(id){ if(confirm('Lepas santri ini?')){ await db.collection('santri').doc(id).update({ pengajar:'' }); loadPengajar(); } }
+async function hapus(col,id){ if(confirm('Hapus?')){ await db.collection(col).doc(id).delete(); loadPengajar(); } }
+loadPengajar();
+</script></body></html>

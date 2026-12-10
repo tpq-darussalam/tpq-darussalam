@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Santri</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="card"><button class="secondary" onclick="kembaliHome()">← Kembali ke Menu</button><h3>Semua Santri</h3><input id="cari" placeholder="Cari..." oninput="load()"><div id="list"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+cekLogin(['admin']);
+async function load(){ const q=document.getElementById('cari')?.value?.toLowerCase()||''; const snap=await db.collection('santri').orderBy('nama').get(); let h=''; snap.forEach(d=>{ const s=d.data(); if(q&&!s.nama.toLowerCase().includes(q)) return; h+=`<div class="item"><div><b>${s.nama}</b> - ${s.kelas} | Ngaji: ${s.pengajar||'Belum diatur'} | Perk: ${s.perkembangan||'-'}</div><button class="red small" onclick="hapus('${d.id}')">Hapus</button></div>`; }); document.getElementById('list').innerHTML=h||'Belum ada santri'; }
+async function hapus(id){ if(confirm('Hapus?')){ await db.collection('santri').doc(id).delete(); load(); } }
+load();
+</script></body></html>

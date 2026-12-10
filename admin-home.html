@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Beranda Admin</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="card" style="display:flex;align-items:center;gap:12px"><img src="logo.png" style="width:50px;height:50px;border-radius:50%;background:white"><div style="flex:1"><b>Halo Admin 👋</b><br><small>TPQ Darussalam</small></div></div>
+<div class="card"><h3 style="margin:0">Menu Utama</h3><div class="menu-grid">
+<a href="admin-akun.html"><div class="icon">👤</div>Buat Akun</a>
+<a href="admin-pengajar.html"><div class="icon">🧑‍🏫</div>Pengajar</a>
+<a href="admin-santri.html"><div class="icon">👶</div>Santri</a>
+<a href="admin-bayar.html"><div class="icon">💰</div>Bayar</a>
+<a href="admin-pengumuman.html"><div class="icon">📢</div>Pengumuman</a>
+<a href="index.html" onclick="localStorage.clear()"><div class="icon" style="background:#fee2e2">🚪</div>Keluar</a>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>cekLogin(['admin']);</script></body></html>
