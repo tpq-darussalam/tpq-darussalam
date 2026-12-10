@@ -1,15 +1,26 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Beranda Admin</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<div class="card" style="display:flex;align-items:center;gap:12px"><img src="logo.png" style="width:50px;height:50px;border-radius:50%;background:white"><div style="flex:1"><b>Halo Admin 👋</b><br><small>TPQ Darussalam</small></div></div>
+<a href="admin-profil.html" style="text-decoration:none;color:inherit">
+<div class="card" style="display:flex;align-items:center;gap:12px">
+<img id="fotoAdmin" src="logo.png" style="width:55px;height:55px;border-radius:50%;object-fit:cover;background:white;border:2px solid #166534">
+<div style="flex:1"><b id="namaAdmin">Halo Admin 👋</b><br><small>TPQ Darussalam - Lihat Profil</small></div>
+<div style="font-size:20px;color:#888">›</div>
+</div>
+</a>
 <div class="card"><h3 style="margin:0">Menu Utama</h3><div class="menu-grid">
 <a href="admin-akun.html"><div class="icon">👤</div>Buat Akun</a>
 <a href="admin-pengajar.html"><div class="icon">🧑‍🏫</div>Pengajar</a>
 <a href="admin-santri.html"><div class="icon">👶</div>Santri</a>
 <a href="admin-bayar.html"><div class="icon">💰</div>Bayar</a>
 <a href="admin-pengumuman.html"><div class="icon">📢</div>Pengumuman</a>
-<a href="admin-profil.html"><div class="icon">⚙️</div>Profil Admin</a>
 </div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
-<script>cekLogin(['admin']);</script></body></html>
+<script>
+const u=cekLogin(['admin']);
+if(u.data){
+  if(u.data.nama) document.getElementById('namaAdmin').innerText='Halo '+u.data.nama+' 👋';
+  if(u.data.foto) document.getElementById('fotoAdmin').src=u.data.foto;
+}
+</script></body></html>
