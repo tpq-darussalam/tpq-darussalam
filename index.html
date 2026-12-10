@@ -38,7 +38,7 @@ async function login(){
     localStorage.setItem('role',d.role);
     localStorage.setItem('uid',d.id);
     localStorage.setItem('userData',JSON.stringify(d));
-    window.location.href = d.role==='ortu' ? 'ortu-home.html' : 'guru-home.html';
+    window.location.href = d.role==='ortu' ? 'ortu-home.html' : 'guru.html';
     return;
   }
 
