@@ -9,13 +9,53 @@ async function login(){
   const u=document.getElementById('loginUser').value.trim();
   const p=document.getElementById('loginPass').value.trim();
   if(!u||!p) return document.getElementById('pesanError').innerText="Isi username & password";
-  if(u==='admin'&&p==='admin123'){ localStorage.setItem('role','admin'); localStorage.setItem('userData',JSON.stringify({nama:'Admin'})); window.location.href='admin-home.html'; return; }
+
+  // ===== 1. CEK ADMIN DI DATABASE DULU (YANG BARU, YANG BISA DIGANTI) =====
+  const snapAdmin = await db.collection('akun').where('role','==','admin').where('username','==',u).where('password','==',p).get();
+  if(!snapAdmin.empty){
+    let d; snapAdmin.forEach(x=>{ d={id:x.id, ...x.data()} });
+    localStorage.setItem('role','admin');
+    localStorage.setItem('uid',d.id);
+    localStorage.setItem('userData',JSON.stringify(d));
+    window.location.href='admin-home.html';
+    return;
+  }
+
+  // ===== 2. CEK ADMIN LAMA (BIAR GAK KE-KUNCI) =====
+  // Ini cuma buat jaga-jaga kalau akun admin baru belum dibuat
+  // Kalau udah buat akun admin baru di Profil Admin, yang ini gak akan kepakai lagi
+  if(u==='admin'&&p==='admin123'){
+    localStorage.setItem('role','admin');
+    localStorage.setItem('userData',JSON.stringify({nama:'Admin', username:'admin'}));
+    window.location.href='admin-home.html';
+    return;
+  }
+
+  // ===== 3. CEK AKUN GURU + ORTU YANG UDAH DIGABUNG =====
   const snap=await db.collection('akun').where('username','==',u).where('password','==',p).get();
-  if(!snap.empty){ let d; snap.forEach(x=>{d={id:x.id,...x.data()}}); localStorage.setItem('role',d.role); localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d)); window.location.href = d.role==='ortu' ? 'ortu-home.html' : 'guru-home.html'; return; }
+  if(!snap.empty){
+    let d; snap.forEach(x=>{ d={id:x.id, ...x.data()} });
+    localStorage.setItem('role',d.role);
+    localStorage.setItem('uid',d.id);
+    localStorage.setItem('userData',JSON.stringify(d));
+    window.location.href = d.role==='ortu' ? 'ortu-home.html' : 'guru-home.html';
+    return;
+  }
+
+  // ===== 4. CEK AKUN LAMA (YANG DIBUAT SEBELUM DIGABUNG) =====
   const so=await db.collection('orangtua').where('username','==',u).where('password','==',p).get();
-  if(!so.empty){ let d; so.forEach(x=>{d={id:x.id,...x.data(),role:'ortu'}}); localStorage.setItem('role','ortu'); localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d)); window.location.href='ortu-home.html'; return; }
+  if(!so.empty){
+    let d; so.forEach(x=>{ d={id:x.id, ...x.data(), role:'ortu'} });
+    localStorage.setItem('role','ortu'); localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d));
+    window.location.href='ortu-home.html'; return;
+  }
   const sg=await db.collection('guru').where('username','==',u).where('password','==',p).get();
-  if(!sg.empty){ let d; sg.forEach(x=>{d={id:x.id,...x.data(),role:'guru'}}); localStorage.setItem('role','guru'); localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d)); window.location.href='guru-home.html'; return; }
+  if(!sg.empty){
+    let d; sg.forEach(x=>{ d={id:x.id, ...x.data(), role:'guru'} });
+    localStorage.setItem('role','guru'); localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d));
+    window.location.href='guru-home.html'; return;
+  }
+
   document.getElementById('pesanError').innerText="Username / Password salah!";
-}
+    }
 </script></body></html>
