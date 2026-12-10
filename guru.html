@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Guru</title><link rel="stylesheet" href="style.css"></head>
+<body>
+
+<!-- HEADER - Klik nama buat buka profil, bukan menu grid -->
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px">
+  <div><b>📖 TPD Darussalam</b><br><small style="color:#666">Halaman Guru</small></div>
+  <div id="btnProfil" onclick="toggleProfil()" style="cursor:pointer;text-align:right">
+    <b id="namaGuruHeader">👤 Guru</b><br><small style="color:#007bff">Klik untuk Profil ▼</small>
+  </div>
+</div>
+
+<!-- PROFIL - Sembunyi dulu, baru muncul kalau klik nama di atas -->
+<div class="card" id="boxProfil" style="display:none">
+  <h3>👤 Profil Saya</h3>
+  <label>Nama</label><input id="pNama">
+  <label>Username</label><input id="pUser">
+  <label>Password Baru (isi kalau mau ganti)</label><input id="pPass" type="password" placeholder="Kosongin kalau gak ganti">
+  <button class="brown" onclick="simpanProfil()">💾 Simpan Profil</button>
+  <button onclick="logout()" style="background:#eee">Logout</button>
+</div>
+
+<!-- DAFTAR SANTRI + FORM PERKEMBANGAN -->
+<div class="card"><h3>📋 Santri Saya</h3><p id="infoSantri" style="font-size:13px;color:#666"></p><div id="listSantri"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const u = cekLogin(['guru']);
+
+// Isi nama di header + form profil
+document.getElementById('namaGuruHeader').innerText = '👤 ' + (u.data.nama || u.data.username);
+document.getElementById('pNama').value = u.data.nama || '';
+document.getElementById('pUser').value = u.data.username || '';
+
+function toggleProfil(){
+  const b = document.getElementById('boxProfil');
+  b.style.display = (b.style.display === 'none' ? 'block' : 'none');
+}
+
+async function simpanProfil(){
+  const nama = document.getElementById('pNama').value.trim();
+  const user = document.getElementById('pUser').value.trim();
+  const pass = document.getElementById('pPass').value.trim();
+  if(!nama || !user) return alert('Nama & Username gak boleh kosong');
+  const update = { nama: nama, username: user };
+  if(pass) update.password = pass;
+  await db.collection('akun').doc(u.uid).update(update);
+  // Update juga yang kesimpen di localStorage biar langsung berubah
+  let s = JSON.parse(localStorage.getItem('sesi') || '{}');
+  s.data.nama = nama; s.data.username = user;
+  if(pass) s.data.password = pass;
+  localStorage.setItem('sesi', JSON.stringify(s));
+  alert('Profil berhasil disimpan!');
+  location.reload();
+}
+
+// --- LOAD SANTRI SAYA ---
+async function loadSantri(){
+  const box = document.getElementById('listSantri');
+  box.innerHTML = 'Loading...';
+  let snap = await db.collection('santri').where('pengajarId','==',u.uid).get();
+  if(snap.empty && u.data.nama){
+    snap = await db.collection('santri').where('pengajarNama','==',u.data.nama).get();
+  }
+  if(snap.empty){
+    box.innerHTML = '<p style="text-align:center;color:#888">Belum ada santri. Minta Admin pilihin pengajarnya dulu.</p>';
+    document.getElementById('infoSantri').innerText = 'Total: 0 santri';
+    return;
+  }
+  document.getElementById('infoSantri').innerText = 'Total: '+snap.size+' santri';
+  let html = '';
+  snap.forEach(doc=>{
+    const d = doc.data();
+    const today = new Date().toISOString().slice(0,10);
+    html += `<div class="card" style="margin:10px 0;padding:14px;border-left:4px solid #8B4513">
+      <b style="font-size:16px">${d.nama || d.namaSantri}</b><br>
+      <small>👪 Ortu: ${d.namaOrtu||'-'} | Terakhir: ${d.terakhirPerkembangan||'Belum ada catatan'}</small>
+      <hr>
+      <label>Tanggal</label><input type="date" id="tgl-${doc.id}" value="${today}">
+      <label>Jilid / Surat</label><input id="jilid-${doc.id}" placeholder="Misal: Iqro 2 / Al-Fatihah">
+      <label>Halaman / Ayat</label><input id="hal-${doc.id}" placeholder="Misal: Hal 5 / Ayat 1-5">
+      <label>Keterangan</label><input id="ket-${doc.id}" placeholder="Misal: Lancar, perlu diulang, dll">
+      <button class="brown" style="margin-top:8px" onclick="simpanPerkembangan('${doc.id}')">💾 Simpan Perkembangan</button>
+      <button onclick="lihatRiwayat('${doc.id}')" style="background:#eee">📜 Lihat Riwayat</button>
+      <div id="riwayat-${doc.id}" style="display:none;margin-top:10px;font-size:13px"></div>
+    </div>`;
+  });
+  box.innerHTML = html;
+}
+
+async function simpanPerkembangan(santriId){
+  const tgl = document.getElementById('tgl-'+santriId).value;
+  const jilid = document.getElementById('jilid-'+santriId).value.trim();
+  const hal = document.getElementById('hal-'+santriId).value.trim();
+  const ket = document.getElementById('ket-'+santriId).value.trim();
+  if(!tgl) return alert('Isi tanggal dulu');
+  if(!jilid) return alert('Isi Jilid / Surat dulu');
+  if(!hal) return alert('Isi Halaman / Ayat dulu');
+
+  // 1. Simpan ke riwayat perkembangan (biar bisa diliat Ortu)
+  await db.collection('perkembangan').add({
+    santriId: santriId,
+    tanggal: tgl,
+    jilid: jilid, surat: jilid,
+    halaman: hal, ayat: hal,
+    keterangan: ket,
+    pengajarId: u.uid,
+    pengajarNama: u.data.nama || '',
+    createdAt: new Date()
+  });
+  // 2. Update juga di santri-nya biar keliatan terakhirnya
+  await db.collection('santri').doc(santriId).update({
+    terakhirPerkembangan: tgl + ' - ' + jilid + ' - ' + hal,
+    iqro: jilid, jilid: jilid
+  });
+  alert('Perkembangan berhasil disimpan!');
+  // Kosongin keterangan aja, tanggal dll biarin
+  document.getElementById('ket-'+santriId).value = '';
+  loadSantri();
+}
+
+async function lihatRiwayat(santriId){
+  const div = document.getElementById('riwayat-'+santriId);
+  if(div.style.display === 'block'){ div.style.display='none'; return; }
+  div.style.display='block'; div.innerHTML='Loading...';
+  const snap = await db.collection('perkembangan').where('santriId','==',santriId).orderBy('tanggal','desc').limit(10).get();
+  if(snap.empty){ div.innerHTML='<i>Belum ada riwayat</i>'; return; }
+  let h='<b>Riwayat Terakhir:</b><br>';
+  snap.forEach(d=>{
+    const x=d.data();
+    h+=`• ${x.tanggal} - ${x.jilid} - ${x.halaman} <br><small>${x.keterangan||''}</small><br>`;
+  });
+  div.innerHTML=h;
+}
+
+loadSantri();
+</script></body></html>
