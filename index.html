@@ -53,7 +53,7 @@ async function login(){
   if(!sg.empty){
     let d; sg.forEach(x=>{ d={id:x.id, ...x.data(), role:'guru'} });
     localStorage.setItem('role','guru'); localStorage.setItem('uid',d.id); localStorage.setItem('userData',JSON.stringify(d));
-    window.location.href='guru-home.html'; return;
+    window.location.href='guru.html'; return;
   }
 
   document.getElementById('pesanError').innerText="Username / Password salah!";
