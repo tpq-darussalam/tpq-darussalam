@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPQ Darussalam - Avesa Garden</title>
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#166534">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial} body{margin:0;background:#f0fdf4}
+.header{background:#166534;color:white;padding:20px;text-align:center}
+.header img{width:90px;height:90px;border-radius:50%;background:white;object-fit:cover}
+.card{background:white;margin:12px;padding:16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+button{width:100%;padding:12px;background:#166534;color:white;border:0;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px 0}
+button.secondary{background:#e5e7eb;color:#111} button.red{background:#dc2626} button.small{width:auto;padding:8px 12px;font-size:13px}
+.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.lunas{background:#dcfce7;color:#166534} .belum{background:#fee2e2;color:#991b1b}
+.item{border:1px solid #eee;padding:12px;border-radius:12px;margin:10px 0}
+label{font-size:13px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="header"><img src="logo.png"><h2 style="margin:8px 0 2px">TPQ Darussalam</h2><p style="margin:0;opacity:.9">Musholla Darussalam - Avesa Garden Metland Cikarang</p></div>
+
+<div id="loginPage" class="card">
+<h3>Login Orang Tua</h3>
+<input id="loginUser" placeholder="Username dari Admin">
+<input id="loginPass" type="password" placeholder="Password dari Admin">
+<button onclick="loginOrtu()">Masuk</button>
+<p style="font-size:13px;text-align:center">Belum punya akun? Minta ke Admin TPQ<br><a href="guru.html">Login Guru</a> | <a href="admin.html">Login Admin</a></p>
+</div>
+
+<div id="ortuPage" style="display:none">
+<div class="card"><h3>Halo, <span id="namaOrtuTxt"></span> 👋</h3><p>HP: <span id="hpOrtuTxt"></span></p><button class="secondary" onclick="logout()">Keluar</button></div>
+
+<div class="card">
+<h3>👶 Anak Saya</h3>
+<div id="listAnakSaya">Memuat...</div>
+<hr>
+<h3>+ Tambah Anak Baru</h3>
+<label>Nama Lengkap Anak</label><input id="anakNama" placeholder="Nama anak">
+<label>Kelas</label><select id="anakKelas"><option>Iqro 1-2</option><option>Iqro 3-4</option><option>Iqro 5-6</option><option>Al-Qur'an</option><option>Tahfidz</option></select>
+<label>Tanggal Lahir</label><input id="anakTgl" type="date">
+<p style="font-size:12px;color:#666">Pengajar akan diatur oleh Admin. Setelah Admin mengatur, nama pengajar akan muncul di bawah.</p>
+<button onclick="tambahAnak()">Simpan Data Anak</button>
+</div>
+
+<div class="card"><h3>📢 Pengumuman</h3><div id="pengumumanList">Memuat...</div></div>
+</div>
+
+<script>
+const firebaseConfig = {
+  // GANTI DISINI - COPY DARI FIREBASE CONSOLE
+  apiKey: "AIzaSyDpOb63fi1NYSyS04pTxZ1GA33szvTAc64",
+  authDomain: "tpq-darussalam-8bf4c.firebaseapp.com",
+  projectId: "tpq-darussalam-8bf4c",
+  storageBucket: "tpq-darussalam-8bf4c.firebasestorage.app",
+  messagingSenderId: "138870914077",
+  appId: "1:138870914077:web:992bcbbb48d774d003daf4",
+  measurementId: "G-8LCPSKDRCK"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+let ortuId = null, ortuData = null;
+
+async function loginOrtu(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  if(!u||!p) return alert('Isi username & password');
+  const snap=await db.collection('orangtua').where('username','==',u).where('password','==',p).get();
+  if(snap.empty) return alert('Username / Password salah! Minta ke Admin.');
+  snap.forEach(d=>{ ortuId=d.id; ortuData=d.data(); localStorage.setItem('ortuId',d.id); });
+  tampilOrtu();
+}
+function tampilOrtu(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('ortuPage').style.display='block';
+  document.getElementById('namaOrtuTxt').innerText=ortuData.namaOrtu;
+  document.getElementById('hpOrtuTxt').innerText=ortuData.hp||'-';
+  loadAnakSaya(); loadPengumuman();
+}
+async function tambahAnak(){
+  const nama=document.getElementById('anakNama').value.trim();
+  const kelas=document.getElementById('anakKelas').value;
+  const tgl=document.getElementById('anakTgl').value;
+  if(!nama) return alert('Isi nama anak dulu');
+  // Pengajar dikosongkan, nanti Admin yang isi di Tab Pengajar
+  await db.collection('santri').add({ nama, kelas, tglLahir:tgl, pengajar:'', ortuId, perkembangan:'', catatanNgaji:'', updateOleh:'', createdAt:new Date() });
+  alert('Data anak tersimpan! Pengajar akan diatur oleh Admin.');
+  document.getElementById('anakNama').value='';
+  loadAnakSaya();
+}
+async function loadAnakSaya(){
+  const snap=await db.collection('santri').where('ortuId','==',ortuId).orderBy('nama').get();
+  let h='';
+  for(const doc of snap.docs){
+    const s=doc.data();
+    const bayarSnap=await db.collection('pembayaran').where('santriId','==',doc.id).orderBy('createdAt','desc').limit(3).get();
+    let bayarHtml='';
+    bayarSnap.forEach(b=>{ const bb=b.data(); bayarHtml+=`<p style="font-size:13px;margin:2px 0">${bb.bulan} - Rp ${bb.nominal} - <span class="badge ${bb.status=='Lunas'?'lunas':'belum'}">${bb.status}</span></p>`; });
+    h+=`<div class="item">
+      <b style="font-size:16px">${s.nama}</b> - ${s.kelas}<br>
+      <small>Ngaji sama: <b>${s.pengajar ? s.pengajar : '⏳ Menunggu diatur Admin'}</b> | Lahir: ${s.tglLahir||'-'}</small><br><br>
+      <b>📖 Perkembangan Ngaji:</b><br>${s.perkembangan||'Belum ada update dari guru'}<br>
+      <small style="color:#666">${s.catatanNgaji? 'Catatan Guru: '+s.catatanNgaji : ''}</small><br>
+      <small style="color:#888">Diupdate oleh: ${s.updateOleh||'-'}</small><br><br>
+      <b>💰 Pembayaran Terakhir:</b><br>${bayarHtml||'Belum ada pembayaran'}
+      <br><button class="red small" onclick="hapusAnak('${doc.id}')">Hapus Anak</button>
+    </div>`;
+  }
+  document.getElementById('listAnakSaya').innerHTML=h||'Belum ada anak. Tambah di bawah ya.';
+}
+async function hapusAnak(id){ if(confirm('Hapus data anak ini?')){ await db.collection('santri').doc(id).delete(); loadAnakSaya(); } }
+async function loadPengumuman(){
+  const snap=await db.collection('pengumuman').orderBy('createdAt','desc').limit(5).get();
+  let h=''; snap.forEach(d=>{ h+=`<p>• ${d.data().isi}</p>`; });
+  document.getElementById('pengumumanList').innerHTML=h||'Belum ada pengumuman';
+}
+function logout(){ localStorage.clear(); location.reload(); }
+window.onload=async()=>{
+  const id=localStorage.getItem('ortuId');
+  if(id){ const d=await db.collection('orangtua').doc(id).get(); if(d.exists){ ortuId=id; ortuData=d.data(); tampilOrtu(); } }
+}
+</script>
+</body>
+</html>
