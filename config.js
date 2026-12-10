@@ -1,10 +1,11 @@
 const firebaseConfig = {
-  apiKey: "API_KEY_KAMU",
-  authDomain: "PROJECT_KAMU.firebaseapp.com",
-  projectId: "PROJECT_KAMU",
-  storageBucket: "PROJECT_KAMU.appspot.com",
-  messagingSenderId: "XXX",
-  appId: "XXX"
+  apiKey: "AIzaSyDpOb63fi1NYSyS04pTxZ1GA33szvTAc64",
+  authDomain: "tpq-darussalam-8bf4c.firebaseapp.com",
+  projectId: "tpq-darussalam-8bf4c",
+  storageBucket: "tpq-darussalam-8bf4c.firebasestorage.app",
+  messagingSenderId: "138870914077",
+  appId: "1:138870914077:web:992bcbbb48d774d003daf4",
+  measurementId: "G-8LCPSKDRCK"
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
