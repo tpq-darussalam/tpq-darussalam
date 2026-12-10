@@ -1,14 +1,29 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Tambah Anak</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<h3>➕ Tambah Anak Baru</h3><label>Nama Anak</label><input id="anakNama" placeholder="Nama anak"><label>Kelas</label><select id="anakKelas"><option>Iqro 1-2</option><option>Iqro 3-4</option><option>Iqro 5-6</option><option>Al-Qur'an</option><option>Tahfidz</option></select><label>Tanggal Lahir</label><input id="anakTgl" type="date"><p style="font-size:12px">Pengajar akan diatur Admin.</p><button onclick="simpan()">Simpan Data Anak</button></div>
+<div class="card"><h3>➕ Tambah Anak Baru</h3>
+<label>Nama Anak</label><input id="namaAnak" placeholder="Nama lengkap anak">
+<label>Tanggal Lahir</label><input id="tglAnak" type="date">
+<button class="brown" onclick="simpanAnak()">💾 Simpan Anak</button>
+<p id="pesan" style="font-size:13px;color:green"></p>
+<p style="font-size:12px;color:#888">Pengajar & Iqro-nya nanti diisi sama Admin / Pengajar ya.</p></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script>
 const u=cekLogin(['ortu']);
-async function simpan(){
-  const nama=document.getElementById('anakNama').value.trim(); if(!nama) return alert('Isi nama anak');
-  await db.collection('santri').add({ nama, kelas:document.getElementById('anakKelas').value, tglLahir:document.getElementById('anakTgl').value, pengajar:'', ortuId:u.uid, perkembangan:'', catatanNgaji:'', updateOleh:'', createdAt:new Date() });
-  alert('Tersimpan!'); window.location.href='ortu-anak.html';
+async function simpanAnak(){
+  const nama=document.getElementById('namaAnak').value.trim();
+  const tgl=document.getElementById('tglAnak').value;
+  if(!nama) return alert('Isi nama anak dulu');
+  await db.collection('santri').add({
+    nama:nama, namaSantri:nama, tglLahir:tgl,
+    pengajarId:'', pengajarNama:'Belum dipilih Admin',
+    iqro:'', jilid:'',
+    ortuId:u.uid, namaOrtu:u.data.namaOrtu||u.data.nama||'',
+    createdAt:new Date()
+  });
+  document.getElementById('pesan').innerText='Berhasil! Anak udah ke-simpan.';
+  alert('Berhasil! Anak udah ditambahin.');
+  window.location.href='ortu-anak.html';
 }
 </script></body></html>
