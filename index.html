@@ -1,820 +1,226 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TPQ Darussalam — Sistem Informasi Santri</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        cream: '#FAF8F5'
-                    }
-                }
-            }
-        };
-    </script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPQ Darussalam — Sistem Informasi Santri</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<script>tailwind.config={theme:{extend:{colors:{cream:'#FAF8F5'}}}}</script>
+<style>
+  .tabel-excel{border-collapse:collapse;width:100%;min-width:680px;font-size:12px}
+  .tabel-excel th{background:#065F46;color:#fff;padding:8px 10px;text-align:left;white-space:nowrap}
+  .tabel-excel td{padding:8px 10px;border-bottom:1px solid #E5E7EB;white-space:nowrap;vertical-align:top}
+  .tabel-excel tr:nth-child(even) td{background:#F9FAFB}
+  .tabel-ngaji{border-collapse:collapse;width:100%;min-width:560px;font-size:12px}
+  .tabel-ngaji th{background:#065F46;color:#fff;padding:8px 10px;text-align:left;white-space:nowrap}
+  .tabel-ngaji td{padding:8px 10px;border-bottom:1px solid #E5E7EB;white-space:nowrap;vertical-align:top}
+  .tabel-ngaji tr:nth-child(even) td{background:#F9FAFB}
+</style>
 </head>
-<body class="bg-cream text-gray-800 antialiased min-h-screen">
+<body class="bg-cream text-gray-800 antialiased min-h-screen pb-24">
+<div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm"></div>
+<div id="loading" class="fixed inset-0 z-[90] bg-white flex flex-col items-center justify-center gap-3"><div class="w-12 h-12 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin"></div><p class="text-sm text-gray-500">Menghubungkan ke database...</p></div>
 
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm"></div>
-
-    <!-- LOGIN VIEW -->
-    <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900">
-        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
-            <div class="bg-emerald-700 px-6 py-8 text-center text-white">
-                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white/15 flex items-center justify-center">
-                    <i class="fa-solid fa-mosque text-3xl"></i>
-                </div>
-                <h1 class="text-2xl font-extrabold tracking-tight">TPQ Darussalam</h1>
-                <p class="text-emerald-100 text-sm mt-1">Sistem Informasi & Monitoring Santri</p>
-            </div>
-            <form id="form-login" class="p-6 space-y-4">
-                <div>
-                    <label for="login-email" class="block text-xs font-semibold text-gray-600 mb-1.5">Email Akun</label>
-                    <input type="email" id="login-email" required autocomplete="username" placeholder="admin@tpqdarussalam.id"
-                        class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
-                </div>
-                <div>
-                    <label for="login-password" class="block text-xs font-semibold text-gray-600 mb-1.5">Password</label>
-                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password"
-                        class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
-                </div>
-                <p id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2"></p>
-                <button type="submit" id="btn-login"
-                    class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-md">
-                    Masuk ke Aplikasi
-                </button>
-                <p id="config-warning" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                    Konfigurasi Firebase belum diisi. Silakan isi objek <strong>firebaseConfig</strong> di dalam file <code>index.html</code>.
-                </p>
-            </form>
-        </div>
+<!-- LOGIN -->
+<div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900">
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+    <div class="bg-emerald-700 px-6 py-8 text-center text-white">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white/15 flex items-center justify-center"><i class="fa-solid fa-mosque text-3xl"></i></div>
+      <h1 class="text-2xl font-extrabold">TPQ Darussalam</h1><p class="text-emerald-100 text-sm mt-1">Sistem Informasi & Monitoring Santri</p>
     </div>
+    <form class="p-6 space-y-4" onsubmit="login(event)">
+      <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Username</label><input id="login-user" required placeholder="admin" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm"></div>
+      <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Password</label><input type="password" id="login-pass" required placeholder="1234" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm"></div>
+      <p class="text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-2 text-center">Akun Admin awal: <b>admin / 1234</b></p>
+      <button class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md">Masuk ke Aplikasi</button>
+    </form>
+  </div>
+</div>
 
-    <!-- APP VIEW -->
-    <div id="app-view" class="hidden min-h-screen flex flex-col md:flex-row">
-
-        <!-- SIDEBAR -->
-        <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-64 bg-emerald-900 text-white flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200">
-            <div class="px-5 py-5 border-b border-emerald-800 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center">
-                        <i class="fa-solid fa-mosque text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-sm leading-tight">TPQ Darussalam</h2>
-                        <p id="sidebar-role" class="text-[11px] text-emerald-300 uppercase tracking-wider">-</p>
-                    </div>
-                </div>
-                <button onclick="toggleSidebar(false)" class="md:hidden text-emerald-200 hover:text-white">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
-
-            <div class="p-4 border-t border-emerald-800">
-                <div class="mb-3 px-2">
-                    <p id="sidebar-user-name" class="text-sm font-semibold truncate">-</p>
-                    <p id="sidebar-user-email" class="text-xs text-emerald-300 truncate">-</p>
-                </div>
-                <button onclick="logout()"
-                    class="w-full py-2.5 px-3 rounded-xl bg-emerald-800 hover:bg-red-600 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
-                </button>
-            </div>
-        </aside>
-
-        <!-- MOBILE OVERLAY -->
-        <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-30 bg-black/50 md:hidden"></div>
-
-        <!-- MAIN AREA -->
-        <div class="flex-1 flex flex-col min-w-0">
-            <header class="bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex items-center justify-between sticky top-0 z-20">
-                <div class="flex items-center gap-3">
-                    <button onclick="toggleSidebar(true)" class="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100">
-                        <i class="fa-solid fa-bars"></i>
-                    </button>
-                    <div>
-                        <h1 id="page-title" class="text-lg font-extrabold text-gray-800 leading-tight">Dashboard</h1>
-                        <p id="page-subtitle" class="text-xs text-gray-500">Ringkasan TPQ Darussalam</p>
-                    </div>
-                </div>
-                <div class="text-right hidden sm:block">
-                    <span id="role-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 uppercase">USER</span>
-                </div>
-            </header>
-
-            <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto"></main>
-        </div>
+<!-- APP -->
+<div id="app-view" class="hidden min-h-screen flex flex-col">
+  <header class="bg-emerald-700 text-white px-4 py-4 sticky top-0 z-20 shadow-md">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center"><i class="fa-solid fa-mosque"></i></div><div><h1 class="font-bold leading-tight">TPQ Darussalam</h1><p class="text-[11px] text-emerald-200" id="header-user">-</p></div></div>
+      <div class="flex items-center gap-2"><span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/40 text-[10px] font-bold"><span class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>ONLINE</span><span id="role-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/20 uppercase">USER</span><button onclick="logout()" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket text-sm"></i></button></div>
     </div>
+  </header>
+  <div class="max-w-3xl mx-auto w-full px-4 pt-4"><h2 id="page-title" class="text-lg font-extrabold">Dashboard</h2><p id="page-subtitle" class="text-xs text-gray-500">Ringkasan TPQ Darussalam • Tersimpan di Firebase</p></div>
+  <main id="main-content" class="flex-1 p-4 max-w-3xl w-full mx-auto"></main>
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-40"><div class="max-w-3xl mx-auto flex justify-around py-2 px-2" id="bottom-nav-inner"></div></nav>
+</div>
 
-    <!-- MODAL PEMBERITAHUAN -->
-    <div id="modal-pengumuman" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between">
-                <h3 class="font-bold text-base">Kirim Pemberitahuan ke Orang Tua</h3>
-                <button onclick="closeModal('modal-pengumuman')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form id="form-pengumuman" class="p-5 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Judul</label>
-                    <input type="text" id="pengumuman-judul" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Isi Pesan</label>
-                    <textarea id="pengumuman-isi" required rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
-                </div>
-                <div class="flex justify-end gap-2">
-                    <button type="button" onclick="closeModal('modal-pengumuman')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Kirim</button>
-                </div>
-            </form>
-        </div>
-    </div>
+<!-- MODAL NGAJI -->
+<div id="modal-riwayat" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"><div class="px-5 py-4 bg-emerald-700 text-white flex justify-between"><h3 id="modal-riwayat-title" class="font-bold">Catat Perkembangan Ngaji</h3><button onclick="closeModal('modal-riwayat')"><i class="fa-solid fa-xmark"></i></button></div>
+<form class="p-5 space-y-3.5" onsubmit="simpanPerkembangan(event)"><p class="text-sm font-semibold" id="popupNamaSantri">Santri: -</p><input type="date" id="p-tanggal" class="w-full px-3.5 py-2.5 rounded-xl border text-sm">
+<div class="grid grid-cols-2 gap-3"><div><label class="text-xs font-semibold">Materi</label><select id="p-materi" class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white"><option>Iqro</option><option>Al-Qur'an</option><option>Hafalan Surat</option><option>Doa Harian</option><option>Tajwid</option></select></div><div><label class="text-xs font-semibold">Nilai</label><select id="p-nilai" class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white"><option>Lanjut ✅</option><option>Ulangi 🔁</option></select></div></div>
+<input id="p-jilid" placeholder="Jilid / Surah - cth: Jilid 3" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><input id="p-halaman" placeholder="Halaman / Ayat - cth: Hal 12" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><textarea id="p-catatan" rows="2" placeholder="Catatan guru..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm"></textarea>
+<div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-riwayat')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button><button id="btn-riwayat" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Simpan</button></div></form></div></div>
 
-    <!-- MODAL SANTRI -->
-    <div id="modal-santri" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between">
-                <h3 id="modal-santri-title" class="font-bold text-base">Tambah Data Santri</h3>
-                <button onclick="closeModal('modal-santri')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form id="form-santri" class="p-5 space-y-3.5">
-                <input type="hidden" id="santri-id" />
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Lengkap</label>
-                    <input type="text" id="santri-nama" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Tempat, Tanggal Lahir</label>
-                    <input type="text" id="santri-ttl" required placeholder="Bekasi, 12 Mei 2016" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Alamat</label>
-                    <textarea id="santri-alamat" required rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
-                </div>
-                <div id="santri-admin-fields" class="hidden space-y-3.5">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">UID Orang Tua (ortuId)</label>
-                        <input type="text" id="santri-ortu-id" placeholder="Salin dari Kelola Akun" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Guru Pembimbing</label>
-                        <select id="santri-guru-id" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white"></select>
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('modal-santri')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
+<!-- MODAL TAGIHAN -->
+<div id="modal-tagihan" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"><div class="px-5 py-4 bg-emerald-700 text-white flex justify-between"><h3 id="modal-tagihan-title" class="font-bold">Buat Tagihan SPP</h3><button onclick="closeModal('modal-tagihan')"><i class="fa-solid fa-xmark"></i></button></div>
+<form class="p-5 space-y-3.5" onsubmit="simpanTagihan(event)"><select id="t-santri" class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white"></select><input id="t-bulan" placeholder="SPP Januari 2026" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><input type="number" id="t-nominal" placeholder="50000" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><select id="t-status" class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white"><option>BELUM LUNAS</option><option>LUNAS</option></select><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-tagihan')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button><button class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Simpan</button></div></form></div></div>
 
-    <!-- MODAL RIWAYAT NGAJI -->
-    <div id="modal-riwayat" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between">
-                <h3 class="font-bold text-base">Catat Perkembangan Ngaji</h3>
-                <button onclick="closeModal('modal-riwayat')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form id="form-riwayat" class="p-5 space-y-3.5">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Pilih Santri</label>
-                    <select id="riwayat-santri-id" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white"></select>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Bacaan (Iqro/Al-Qur'an)</label>
-                        <input type="text" id="riwayat-bacaan" required placeholder="Iqro 3 / Al-Baqarah" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Halaman / Ayat</label>
-                        <input type="text" id="riwayat-halaman" required placeholder="Hal. 12" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Penilaian</label>
-                    <select id="riwayat-nilai" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white">
-                        <option value="Lancar">Lancar</option>
-                        <option value="Cukup">Cukup</option>
-                        <option value="Mengulang">Mengulang</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan (opsional)</label>
-                    <textarea id="riwayat-catatan" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('modal-riwayat')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
+<!-- MODAL PENGUMUMAN -->
+<div id="modal-pengumuman" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"><div class="px-5 py-4 bg-emerald-700 text-white flex justify-between"><h3 class="font-bold">Kirim Pengumuman</h3><button onclick="closeModal('modal-pengumuman')"><i class="fa-solid fa-xmark"></i></button></div>
+<form class="p-5 space-y-4" onsubmit="simpanPengumuman(event)"><input id="p-judul" placeholder="Judul pengumuman" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><textarea id="p-isi" rows="4" placeholder="Isi pesan..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm"></textarea><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-pengumuman')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button><button class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Kirim</button></div></form></div></div>
 
-    <!-- MODAL TAGIHAN SPP -->
-    <div id="modal-tagihan" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between">
-                <h3 class="font-bold text-base">Buat Tagihan SPP / Infaq</h3>
-                <button onclick="closeModal('modal-tagihan')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form id="form-tagihan" class="p-5 space-y-3.5">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Pilih Santri</label>
-                    <select id="tagihan-santri-id" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm bg-white"></select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Judul Tagihan</label>
-                    <input type="text" id="tagihan-judul" required placeholder="SPP Januari 2027" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Nominal (Rp)</label>
-                    <input type="number" id="tagihan-nominal" required min="1" placeholder="50000" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('modal-tagihan')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
+<!-- MODAL DAFTAR / EDIT SANTRI -->
+<div id="modal-daftar" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"><div class="px-5 py-4 bg-emerald-700 text-white flex justify-between"><h3 id="modal-daftar-title" class="font-bold">📝 Daftarkan Anak</h3><button onclick="closeModal('modal-daftar')"><i class="fa-solid fa-xmark"></i></button></div>
+<form class="p-5 space-y-3.5" onsubmit="daftarAnak(event)"><input id="o-nama" placeholder="Nama Lengkap Anak" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><input id="o-ttl" placeholder="Tempat, Tanggal Lahir" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><textarea id="o-alamat" rows="2" placeholder="Alamat Rumah Lengkap" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"></textarea><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-daftar')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button><button id="btn-daftar" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">KIRIM KE ADMIN →</button></div></form></div></div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-        import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+<!-- MODAL AKUN -->
+<div id="modal-akun" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"><div class="px-5 py-4 bg-emerald-700 text-white flex justify-between"><h3 id="modal-akun-title" class="font-bold">👥 Buat Akun Baru</h3><button onclick="closeModal('modal-akun')"><i class="fa-solid fa-xmark"></i></button></div>
+<form class="p-5 space-y-3.5" onsubmit="buatAkun(event)"><select id="ak-role" class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white"><option value="guru">Guru Ngaji</option><option value="ortu">Orang Tua</option></select><input id="ak-nama" placeholder="Nama Lengkap" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><input id="ak-user" placeholder="Username baru" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><input id="ak-pass" placeholder="Password baru" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-akun')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button><button id="btn-akun" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">+ Buat Akun</button></div></form></div></div>
 
-        // GANTI DENGAN KONFIGURASI FIREBASE PROYEK ANDA
-        const firebaseConfig = {
-            apiKey: "AIzaSyDpOb63fi1NYSyS04pTxZ1GA33szvTAc64",
-            authDomain: "tpq-darussalam-8bf4c.firebaseapp.com",
-            projectId: "tpq-darussalam-8bf4c",
-            storageBucket: "tpq-darussalam-8bf4c.firebasestorage.app",
-            messagingSenderId: "138870914077",
-            appId: "1:138870914077:web:992bcbbb48d774d003daf4",
-            measurementId: "G-8LCPSKDRCK"
-        };
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-        const state = {
-            auth: null,
-            db: null,
-            enabled: false,
-            profile: null,
-            activeTab: 'dashboard',
-            users: [],
-            santri: [],
-            riwayat: [],
-            tagihan: [],
-            pengumuman: [],
-            unsubs: []
-        };
+const firebaseConfig = {
+  apiKey: "AIzaSyDpOb63fi1NYSyS04pTxZ1GA33szvTAc64",
+  authDomain: "tpq-darussalam-8bf4c.firebaseapp.com",
+  projectId: "tpq-darussalam-8bf4c",
+  storageBucket: "tpq-darussalam-8bf4c.firebasestorage.app",
+  messagingSenderId: "138870914077",
+  appId: "1:138870914077:web:992bcbbb48d774d003daf4",
+  measurementId: "G-8LCPSKDRCK"
+};
+const app = initializeApp(firebaseConfig);
+const dbFirestore = getFirestore(app);
+const docRef = doc(dbFirestore, "tpq", "main");
 
-        const escapeHtml = (s = '') => String(s).replace(/[&<>"']/g, (m) => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        }[m]));
+let db = {santri:[], akun:[{role:"admin",nama:"Admin",user:"admin",pass:"1234"}], tagihan:[], pengumuman:[]};
+let currentUser=null, activeTab='dashboard', santriDipilih=null, editSantriId=null, editTagihanIdx=-1, editAkunUser=null, editRiwayatIdx=-1, isFirstLoad=true;
+const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const rupiah=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 
-        const formatRupiah = (n = 0) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+async function save(){ try{ await setDoc(docRef, db); }catch(e){ toast('Gagal simpan ke Firebase: '+e.message,'error'); } }
+function toast(msg,type='success'){let c=document.getElementById('toast-container');let el=document.createElement('div');el.className=(type=='error'?'bg-red-600':'bg-emerald-700')+' text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium';el.textContent=msg;c.appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300)},3000);}
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+function render(){
+  if(!currentUser) return;
+  let role=currentUser.role;
+  let menus=role=='admin'?[{id:'dashboard',label:'Beranda',icon:'fa-house'},{id:'santri',label:'Santri',icon:'fa-users'},{id:'akun',label:'Akun',icon:'fa-user-gear'},{id:'tagihan',label:'Tagihan',icon:'fa-money-bill-wave'},{id:'pengumuman',label:'Info',icon:'fa-bullhorn'}]:role=='guru'?[{id:'dashboard',label:'Beranda',icon:'fa-house'},{id:'ngaji',label:'Ngaji',icon:'fa-book-quran'},{id:'pengumuman',label:'Info',icon:'fa-bullhorn'}]:[{id:'dashboard',label:'Beranda',icon:'fa-house'},{id:'daftar',label:'Daftar',icon:'fa-pen'},{id:'tagihan',label:'Tagihan',icon:'fa-money-bill-wave'},{id:'pengumuman',label:'Info',icon:'fa-bullhorn'}];
+  document.getElementById('bottom-nav-inner').innerHTML=menus.map(m=>`<button onclick="setTab('${m.id}')" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-[11px] ${activeTab==m.id?'text-emerald-700 font-bold':'text-gray-400'}"><i class="fa-solid ${m.icon} text-xl"></i>${m.label}</button>`).join('');
+  document.getElementById('page-title').textContent=menus.find(m=>m.id==activeTab)?.label||'Beranda';
+  let main=document.getElementById('main-content');
+  let mySantri=role=='guru'?db.santri.filter(s=>s.guru==currentUser.nama):role=='ortu'?db.santri.filter(s=>s.pengirim==currentUser.nama):db.santri;
+  if(activeTab=='dashboard'){ main.innerHTML=`<div class="grid grid-cols-3 gap-3 mb-4"><div class="bg-white rounded-2xl p-4 text-center shadow-sm"><p class="text-2xl font-extrabold text-emerald-700">${db.santri.length}</p><p class="text-[11px] text-gray-500">Total Santri</p></div><div class="bg-white rounded-2xl p-4 text-center shadow-sm"><p class="text-2xl font-extrabold text-emerald-700">${db.akun.filter(a=>a.role=='guru').length}</p><p class="text-[11px] text-gray-500">Guru</p></div><div class="bg-white rounded-2xl p-4 text-center shadow-sm"><p class="text-2xl font-extrabold text-emerald-700">${db.tagihan.filter(t=>t.status!='LUNAS').length}</p><p class="text-[11px] text-gray-500">Belum Lunas</p></div></div><div class="bg-white rounded-2xl p-5 shadow-sm"><h3 class="font-bold mb-1">👋 Halo, ${esc(currentUser.nama)}</h3><p class="text-sm text-gray-600">${role=='admin'?'Kelola santri, akun, tagihan & pengumuman dari menu bawah.':role=='guru'?'Input perkembangan ngaji lewat menu Ngaji di bawah.':'Daftarkan anak, pantau ngaji & tagihan dari menu bawah.'}</p></div><div class="mt-4 space-y-3">${db.pengumuman.slice(0,3).map(p=>`<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4"><b class="text-sm">📢 ${esc(p.judul||'Pengumuman')} • ${esc(p.tgl)}</b><p class="text-sm mt-1">${esc(p.isi)}</p></div>`).join('')||'<p class="text-sm text-gray-500">Belum ada pengumuman.</p>'}</div>`; }
+  if(activeTab=='santri'){ main.innerHTML=`<div class="space-y-3"><div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-sm">📋 Data santri dari Orang Tua. Admin bisa edit, hapus & pilih guru langsung dari tabel.</div>${tabelSantriAdmin(db.santri)}</div>`; }
+  if(activeTab=='akun'){ main.innerHTML=`<button onclick="bukaPopupAkun()" class="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold mb-3">+ BUAT AKUN BARU</button>${tabelAkun()}`; }
+  if(activeTab=='ngaji'){ main.innerHTML=`<div class="space-y-3">${mySantri.map(s=>`<div>${cardSantri(s,false,false,true)}<button onclick="bukaPopupNgaji(${s.id})" class="mt-2 w-full py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">📖 + INPUT PERKEMBANGAN NGAJI</button></div>`).join('')||'<p class="text-sm text-gray-500">Belum ada santri yang dipilih Admin.</p>'}</div>`; }
+  if(activeTab=='daftar'){ main.innerHTML=`<button onclick="bukaPopupDaftar()" class="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold mb-3">+ DAFTARKAN ANAK BARU</button>${tabelAnakOrtu(mySantri)}`; }
+  if(activeTab=='tagihan'){
+    let listIdx=db.tagihan.map((t,i)=>({t,i})).filter(x=>role=='ortu'?mySantri.some(s=>s.nama==x.t.santri):true);
+    main.innerHTML=`${role=='admin'?`<button onclick="bukaPopupTagihan()" class="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold mb-3">+ BUAT TAGIHAN BARU</button>`:''}${tabelTagihan(listIdx,role)}`;
+    let el=document.getElementById('t-santri'); if(el) el.innerHTML=db.santri.map(s=>`<option>${esc(s.nama)}</option>`).join('')||'<option>Belum ada santri</option>';
+  }
+  if(activeTab=='pengumuman'){ main.innerHTML=`${role=='admin'?`<button onclick="bukaPopupPengumuman()" class="w-full py-3 rounded-xl bg-amber-400 text-amber-900 text-sm font-semibold mb-3">+ BUAT PENGUMUMAN BARU</button>`:''}<div class="space-y-3">${db.pengumuman.map((p,i)=>`<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4"><div class="flex justify-between items-start gap-2"><b class="text-sm">📢 ${esc(p.judul||'Pengumuman')} • ${esc(p.tgl)}</b>${role=='admin'?`<button onclick="hapusPengumuman(${i})" class="shrink-0 px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-semibold">🗑️ Hapus</button>`:''}</div><p class="text-sm mt-1">${esc(p.isi)}</p></div>`).join('')||'<p class="text-sm text-gray-500">Belum ada pengumuman.</p>'}</div>`; }
+}
 
-        const showToast = (msg, type = 'success') => {
-            const container = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            const bg = type === 'error' ? 'bg-red-600' : 'bg-emerald-700';
-            el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-opacity duration-300`;
-            el.textContent = msg;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                setTimeout(() => el.remove(), 300);
-            }, 3000);
-        };
+function tabelRiwayat(s,canEditRiwayat){
+  if(!s.riwayat||s.riwayat.length==0) return `<p class="text-xs text-gray-400 mt-2">Belum ada riwayat ngaji.</p>`;
+  let rows=s.riwayat.map((r,ri)=>{
+    let badge=r.nilai.includes('Lanjut')?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700';
+    let aksi=canEditRiwayat?`<td><span class="flex gap-1"><button onclick="editPerkembangan(${s.id},${ri})" class="px-2 py-1 rounded bg-amber-100 text-amber-700 text-[11px] font-bold">✏️</button><button onclick="hapusPerkembangan(${s.id},${ri})" class="px-2 py-1 rounded bg-red-100 text-red-600 text-[11px] font-bold">🗑️</button></span></td>`:'';
+    return `<tr><td>${esc(r.tanggal)}</td><td><b>${esc(r.materi)}</b></td><td>${esc(r.jilid)}</td><td>${esc(r.halaman)}</td><td><span class="px-2 py-1 rounded-full text-[11px] font-bold ${badge}">${esc(r.nilai)}</span></td><td style="white-space:normal;min-width:120px">${esc(r.catatan||'-')}</td>${aksi}</tr>`;
+  }).join('');
+  return `<div class="mt-3"><p class="text-xs font-bold text-gray-600 mb-1">📖 Riwayat Ngaji ${esc(s.nama)}</p><div class="overflow-x-auto rounded-xl border border-gray-200"><table class="tabel-ngaji"><thead><tr><th>Tanggal</th><th>Materi</th><th>Jilid / Surah</th><th>Halaman</th><th>Nilai</th><th>Catatan</th>${canEditRiwayat?'<th>Aksi</th>':''}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function tabelAnakOrtu(list){
+  if(!list||list.length==0) return `<p class="text-sm text-gray-500">Belum ada anak yang didaftarkan. Klik tombol di atas.</p>`;
+  let rows=list.map(s=>{
+    let badgeGuru=s.guru=='Belum dipilih'?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700';
+    return `<tr><td><b>${esc(s.nama)}</b></td><td>${esc(s.ttl)}</td><td style="white-space:normal;min-width:130px">${esc(s.alamat)}</td><td><span class="px-2 py-1 rounded-full text-[11px] font-bold ${badgeGuru}">${esc(s.guru)}</span></td><td style="white-space:normal;min-width:130px">${esc(s.perkembangan||'-')}</td><td><span class="flex gap-1"><button onclick="editSantri(${s.id})" class="px-2 py-1 rounded bg-amber-100 text-amber-700 text-[11px] font-bold">✏️ Edit</button><button onclick="hapusSantri(${s.id})" class="px-2 py-1 rounded bg-red-100 text-red-600 text-[11px] font-bold">🗑️ Hapus</button></span></td></tr>`;
+  }).join('');
+  let riwayatSemua=list.map(s=>tabelRiwayat(s,false)).join('');
+  return `<div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="tabel-excel"><thead><tr><th>Nama Anak</th><th>Tempat, Tgl Lahir</th><th>Alamat</th><th>Guru</th><th>Perkembangan Terakhir</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table></div></div><p class="text-[11px] text-gray-400 mt-1">👉 Geser tabel ke kanan kalau di HP</p>${riwayatSemua}`;
+}
+function tabelSantriAdmin(list){
+  if(!list||list.length==0) return `<p class="text-sm text-gray-500">Belum ada pendaftar.</p>`;
+  let guruList=db.akun.filter(a=>a.role=='guru');
+  let rows=list.map(s=>{
+    let guruOpt=guruList.map(g=>`<option value="${esc(g.nama)}" ${g.nama==s.guru?'selected':''}>${esc(g.nama)}</option>`).join('');
+    return `<tr><td><b>${esc(s.nama)}</b></td><td>${esc(s.ttl)}</td><td style="white-space:normal;min-width:130px">${esc(s.alamat)}</td><td><span class="text-[11px] text-gray-500">Ortu: ${esc(s.pengirim||'-')}</span></td><td><select onchange="pilihGuru(${s.id},this.value)" class="px-2 py-1.5 rounded-lg border text-[12px] bg-white w-full"><option>${esc(s.guru)}</option>${guruOpt}</select></td><td style="white-space:normal;min-width:130px">${esc(s.perkembangan||'-')}</td><td><span class="flex gap-1"><button onclick="editSantri(${s.id})" class="px-2 py-1 rounded bg-amber-100 text-amber-700 text-[11px] font-bold">✏️ Edit</button><button onclick="hapusSantri(${s.id})" class="px-2 py-1 rounded bg-red-100 text-red-600 text-[11px] font-bold">🗑️ Hapus</button></span></td></tr>`;
+  }).join('');
+  let riwayatSemua=list.map(s=>tabelRiwayat(s,false)).join('');
+  return `<div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="tabel-excel"><thead><tr><th>Nama Santri</th><th>Tempat, Tgl Lahir</th><th>Alamat</th><th>Didaftarkan Oleh</th><th>Pilih Guru</th><th>Perkembangan Terakhir</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table></div></div><p class="text-[11px] text-gray-400 mt-1">👉 Geser tabel ke kanan kalau di HP. Ganti guru langsung dari kolom Pilih Guru.</p>${riwayatSemua}`;
+}
+function tabelAkun(){
+  let rows=db.akun.map(a=>{
+    let badge=a.role=='admin'?'bg-emerald-700 text-white':a.role=='guru'?'bg-blue-100 text-blue-700':'bg-purple-100 text-purple-700';
+    return `<tr><td><span class="px-2 py-1 rounded-full text-[11px] font-bold uppercase ${badge}">${esc(a.role)}</span></td><td><b>${esc(a.nama)}</b></td><td>${esc(a.user)}</td><td>${esc(a.pass)}</td><td><span class="flex gap-1"><button onclick="editAkun('${esc(a.user)}')" class="px-2 py-1 rounded bg-amber-100 text-amber-700 text-[11px] font-bold">✏️ Edit</button><button onclick="hapusAkun('${esc(a.user)}')" class="px-2 py-1 rounded bg-red-100 text-red-600 text-[11px] font-bold">🗑️ Hapus</button></span></td></tr>`;
+  }).join('');
+  return `<div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="tabel-excel"><thead><tr><th>Role</th><th>Nama</th><th>Username</th><th>Password</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table></div></div><p class="text-[11px] text-gray-400 mt-1">👉 Geser tabel ke kanan kalau di HP</p>`;
+}
+function tabelTagihan(listIdx,role){
+  if(!listIdx||listIdx.length==0) return `<p class="text-sm text-gray-500">Belum ada tagihan.</p>`;
+  let totalLunas=listIdx.filter(x=>x.t.status=='LUNAS').reduce((a,x)=>a+Number(x.t.nominal||0),0);
+  let totalBelum=listIdx.filter(x=>x.t.status!='LUNAS').reduce((a,x)=>a+Number(x.t.nominal||0),0);
+  let rows=listIdx.map(({t,i})=>{
+    let badge=t.status=='LUNAS'?'bg-emerald-100 text-emerald-700':'bg-red-100 text-red-600';
+    let aksi=role=='admin'?`<td><span class="flex gap-1"><button onclick="toggleLunas(${i})" class="px-2 py-1 rounded text-[11px] font-bold ${t.status=='LUNAS'?'bg-gray-100 text-gray-600':'bg-emerald-600 text-white'}">${t.status=='LUNAS'?'↩️ Batal Lunas':'✅ LUNAS'}</button><button onclick="editTagihan(${i})" class="px-2 py-1 rounded bg-amber-100 text-amber-700 text-[11px] font-bold">✏️</button><button onclick="hapusTagihan(${i})" class="px-2 py-1 rounded bg-red-100 text-red-600 text-[11px] font-bold">🗑️</button></span></td>`:'';
+    return `<tr><td><b>${esc(t.santri)}</b></td><td>${esc(t.bulan)}</td><td><b>${rupiah(t.nominal)}</b></td><td><span class="px-2 py-1 rounded-full text-[11px] font-bold ${badge}">${esc(t.status)}</span></td>${aksi}</tr>`;
+  }).join('');
+  return `<div class="flex gap-2 mb-3"><div class="flex-1 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center"><p class="text-[11px] text-gray-500">Sudah Lunas</p><p class="font-extrabold text-emerald-700 text-sm">${rupiah(totalLunas)}</p></div><div class="flex-1 bg-red-50 border border-red-200 rounded-xl p-3 text-center"><p class="text-[11px] text-gray-500">Belum Lunas</p><p class="font-extrabold text-red-600 text-sm">${rupiah(totalBelum)}</p></div></div><div class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="tabel-excel"><thead><tr><th>Nama Santri</th><th>Bulan / Keterangan</th><th>Nominal</th><th>Status</th>${role=='admin'?'<th>Aksi</th>':''}</tr></thead><tbody>${rows}</tbody></table></div></div><p class="text-[11px] text-gray-400 mt-1">👉 Geser tabel ke kanan kalau di HP</p>`;
+}
+function cardSantri(s,showGuruSelect=true,canEdit=false,canEditRiwayat=false){
+  let guruList=db.akun.filter(a=>a.role=='guru');let guruOpt=guruList.map(g=>`<option value="${esc(g.nama)}">${esc(g.nama)}</option>`).join('');
+  let btnEdit=canEdit?`<div class="flex gap-2 mt-3"><button onclick="editSantri(${s.id})" class="flex-1 py-2 rounded-lg bg-amber-100 text-amber-700 text-xs font-semibold">✏️ Edit</button><button onclick="hapusSantri(${s.id})" class="flex-1 py-2 rounded-lg bg-red-50 text-red-600 text-xs font-semibold">🗑️ Hapus</button></div>`:'';
+  return `<div class="bg-white rounded-2xl border p-4 shadow-sm"><div class="flex gap-3"><div class="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xl shrink-0">${esc(s.nama[0])}</div><div class="flex-1 min-w-0"><b>${esc(s.nama)}</b><p class="text-xs text-gray-500">${esc(s.ttl)}<br>📍 ${esc(s.alamat)}</p><span class="inline-block mt-1 text-[11px] px-2 py-1 rounded-full font-semibold ${s.guru=='Belum dipilih'?'bg-amber-100 text-amber-700':'bg-emerald-50 text-emerald-700'}">Guru: ${esc(s.guru)}</span>${showGuruSelect&&currentUser.role=='admin'?`<select onchange="pilihGuru(${s.id},this.value)" class="mt-2 w-full px-3 py-2 rounded-xl border text-sm bg-white"><option>${esc(s.guru)}</option>${guruOpt}</select>`:''}<p class="text-xs mt-2">Terakhir: ${esc(s.perkembangan||'-')}</p></div></div>${tabelRiwayat(s,canEditRiwayat)}${btnEdit}</div>`;
+}
 
-        window.openModal = (id) => {
-            const el = document.getElementById(id);
-            if (el) el.classList.remove('hidden');
-        };
+// === SEMUA FUNGSI DIEKSPOR KE WINDOW BIAR ONCLICK JALAN ===
+window.login=function(e){e.preventDefault();let u=document.getElementById('login-user').value.trim(),p=document.getElementById('login-pass').value.trim();let f=db.akun.find(a=>a.user==u&&a.pass==p);if(!f){toast('Username / Password salah!','error');return;}currentUser=f;activeTab='dashboard';document.getElementById('login-view').classList.add('hidden');document.getElementById('app-view').classList.remove('hidden');document.getElementById('role-badge').textContent=f.role;document.getElementById('header-user').textContent='Halo, '+f.nama;render();};
+window.logout=function(){location.reload();};
+window.setTab=function(t){activeTab=t;window.scrollTo(0,0);render();};
+window.closeModal=closeModal; window.openModal=openModal;
+window.pilihGuru=function(id,val){let s=db.santri.find(x=>x.id==id);s.guru=val;save();};
+window.bukaPopupAkun=function(){editAkunUser=null;document.getElementById('modal-akun-title').textContent='👥 Buat Akun Baru';document.getElementById('btn-akun').textContent='+ Buat Akun';document.getElementById('ak-nama').value='';document.getElementById('ak-user').value='';document.getElementById('ak-pass').value='';openModal('modal-akun');};
+window.editAkun=function(user){let a=db.akun.find(x=>x.user==user);editAkunUser=user;document.getElementById('modal-akun-title').textContent='✏️ Edit Akun';document.getElementById('btn-akun').textContent='Simpan Perubahan';document.getElementById('ak-role').value=a.role;document.getElementById('ak-nama').value=a.nama;document.getElementById('ak-user').value=a.user;document.getElementById('ak-pass').value=a.pass;openModal('modal-akun');};
+window.hapusAkun=function(user){if(user=='admin')return toast('Akun admin tidak bisa dihapus!','error');if(!confirm('Hapus akun '+user+'?'))return;db.akun=db.akun.filter(a=>a.user!=user);save();toast('Akun dihapus!');};
+window.buatAkun=function(e){e.preventDefault();let role=document.getElementById('ak-role').value,nama=document.getElementById('ak-nama').value,user=document.getElementById('ak-user').value,pass=document.getElementById('ak-pass').value;if(!nama||!user||!pass)return toast('Lengkapi semua!','error');if(editAkunUser){let a=db.akun.find(x=>x.user==editAkunUser);if(user!=editAkunUser&&db.akun.some(x=>x.user==user))return toast('Username sudah dipakai!','error');a.role=role;a.nama=nama;a.user=user;a.pass=pass;save();closeModal('modal-akun');toast('✅ Akun diupdate!');return;}if(db.akun.some(a=>a.user==user))return toast('Username sudah dipakai!','error');db.akun.push({role,nama,user,pass});save();closeModal('modal-akun');toast('✅ Akun berhasil dibuat!');};
+window.bukaPopupDaftar=function(){editSantriId=null;document.getElementById('modal-daftar-title').textContent='📝 Daftarkan Anak';document.getElementById('btn-daftar').textContent='KIRIM KE ADMIN →';document.getElementById('o-nama').value='';document.getElementById('o-ttl').value='';document.getElementById('o-alamat').value='';openModal('modal-daftar');};
+window.editSantri=function(id){let s=db.santri.find(x=>x.id==id);editSantriId=id;document.getElementById('modal-daftar-title').textContent='✏️ Edit Data Santri';document.getElementById('btn-daftar').textContent='Simpan Perubahan';document.getElementById('o-nama').value=s.nama;document.getElementById('o-ttl').value=s.ttl;document.getElementById('o-alamat').value=s.alamat;openModal('modal-daftar');};
+window.hapusSantri=function(id){let s=db.santri.find(x=>x.id==id);if(!confirm('Hapus santri '+s.nama+'? Semua riwayat & tagihannya juga ikut terhapus.'))return;db.santri=db.santri.filter(x=>x.id!=id);db.tagihan=db.tagihan.filter(t=>t.santri!=s.nama);save();toast('Santri dihapus!');};
+window.daftarAnak=function(e){e.preventDefault();let nama=document.getElementById('o-nama').value,ttl=document.getElementById('o-ttl').value,alamat=document.getElementById('o-alamat').value;if(!nama||!ttl||!alamat)return toast('Lengkapi semua!','error');if(editSantriId){let s=db.santri.find(x=>x.id==editSantriId);let namaLama=s.nama;s.nama=nama;s.ttl=ttl;s.alamat=alamat;db.tagihan.forEach(t=>{if(t.santri==namaLama)t.santri=nama;});save();closeModal('modal-daftar');toast('✅ Data santri diupdate!');return;}db.santri.push({id:Date.now(),nama,ttl,alamat,guru:'Belum dipilih',perkembangan:'Menunggu dipilih Admin',pengirim:currentUser.nama,riwayat:[]});save();closeModal('modal-daftar');toast('✅ Data anak dikirim ke Admin!');};
+window.bukaPopupNgaji=function(id){santriDipilih=id;editRiwayatIdx=-1;document.getElementById('modal-riwayat-title').textContent='Catat Perkembangan Ngaji';document.getElementById('btn-riwayat').textContent='Simpan';let s=db.santri.find(x=>x.id==id);document.getElementById('popupNamaSantri').textContent='Santri: '+s.nama;document.getElementById('p-tanggal').value=new Date().toISOString().slice(0,10);document.getElementById('p-jilid').value='';document.getElementById('p-halaman').value='';document.getElementById('p-catatan').value='';openModal('modal-riwayat');};
+window.editPerkembangan=function(santriId,riwayatIdx){let s=db.santri.find(x=>x.id==santriId);let r=s.riwayat[riwayatIdx];santriDipilih=santriId;editRiwayatIdx=riwayatIdx;document.getElementById('modal-riwayat-title').textContent='✏️ Edit Perkembangan Ngaji';document.getElementById('btn-riwayat').textContent='Simpan Perubahan';document.getElementById('popupNamaSantri').textContent='Santri: '+s.nama;document.getElementById('p-tanggal').value=r.tanggal&&r.tanggal.includes('-')?r.tanggal:new Date().toISOString().slice(0,10);document.getElementById('p-materi').value=r.materi;document.getElementById('p-nilai').value=r.nilai;document.getElementById('p-jilid').value=r.jilid;document.getElementById('p-halaman').value=r.halaman;document.getElementById('p-catatan').value=r.catatan||'';openModal('modal-riwayat');};
+window.simpanPerkembangan=function(e){e.preventDefault();let materi=document.getElementById('p-materi').value,jilid=document.getElementById('p-jilid').value,halaman=document.getElementById('p-halaman').value,nilai=document.getElementById('p-nilai').value,catatan=document.getElementById('p-catatan').value,tanggal=document.getElementById('p-tanggal').value||new Date().toLocaleDateString('id-ID');if(!jilid||!halaman)return toast('Isi Jilid & Halaman!','error');let s=db.santri.find(x=>x.id==santriDipilih);if(!s.riwayat)s.riwayat=[];if(editRiwayatIdx>=0){s.riwayat[editRiwayatIdx]={tanggal,materi,jilid,halaman,nilai,catatan};}else{s.riwayat.unshift({tanggal,materi,jilid,halaman,nilai,catatan});}if(s.riwayat.length>0){let last=s.riwayat[0];s.perkembangan=last.materi+' '+last.jilid+' Hal '+last.halaman+' - '+last.nilai;}save();closeModal('modal-riwayat');toast(editRiwayatIdx>=0?'✅ Perkembangan diupdate!':'✅ Perkembangan disimpan!');};
+window.hapusPerkembangan=function(santriId,riwayatIdx){let s=db.santri.find(x=>x.id==santriId);let r=s.riwayat[riwayatIdx];if(!confirm('Hapus riwayat ngaji '+r.tanggal+' - '+r.materi+' '+r.jilid+'?'))return;s.riwayat.splice(riwayatIdx,1);if(s.riwayat.length>0){let last=s.riwayat[0];s.perkembangan=last.materi+' '+last.jilid+' Hal '+last.halaman+' - '+last.nilai;}else{s.perkembangan='Belum ada riwayat ngaji';}save();toast('Riwayat ngaji dihapus!');};
+window.bukaPopupTagihan=function(){editTagihanIdx=-1;document.getElementById('modal-tagihan-title').textContent='Buat Tagihan SPP';document.getElementById('t-bulan').value='';document.getElementById('t-nominal').value='';openModal('modal-tagihan');};
+window.editTagihan=function(i){editTagihanIdx=i;let t=db.tagihan[i];document.getElementById('modal-tagihan-title').textContent='✏️ Edit Tagihan';let sel=document.getElementById('t-santri'); if(sel) sel.value=t.santri;document.getElementById('t-bulan').value=t.bulan;document.getElementById('t-nominal').value=t.nominal;document.getElementById('t-status').value=t.status;openModal('modal-tagihan');};
+window.hapusTagihan=function(i){if(!confirm('Hapus tagihan ini?'))return;db.tagihan.splice(i,1);save();toast('Tagihan dihapus!');};
+window.toggleLunas=function(i){db.tagihan[i].status=db.tagihan[i].status=='LUNAS'?'BELUM LUNAS':'LUNAS';save();toast(db.tagihan[i].status=='LUNAS'?'✅ Ditandai LUNAS':'↩️ Kembali ke BELUM LUNAS');};
+window.simpanTagihan=function(e){e.preventDefault();let santri=document.getElementById('t-santri').value,bulan=document.getElementById('t-bulan').value,nominal=document.getElementById('t-nominal').value,status=document.getElementById('t-status').value;if(!santri||!bulan||!nominal)return toast('Lengkapi!','error');if(editTagihanIdx>=0){db.tagihan[editTagihanIdx]={santri,bulan,nominal,status};}else{db.tagihan.push({santri,bulan,nominal,status});}save();closeModal('modal-tagihan');toast('✅ Tagihan disimpan!');};
+window.bukaPopupPengumuman=function(){document.getElementById('p-judul').value='';document.getElementById('p-isi').value='';openModal('modal-pengumuman');};
+window.simpanPengumuman=function(e){e.preventDefault();let judul=document.getElementById('p-judul').value,isi=document.getElementById('p-isi').value;if(!isi)return toast('Isi pesan dulu!','error');db.pengumuman.push({judul:judul||'Pengumuman',isi,tgl:new Date().toLocaleDateString('id-ID')});save();closeModal('modal-pengumuman');toast('✅ Pengumuman terkirim!');};
+window.hapusPengumuman=function(i){let p=db.pengumuman[i];if(!confirm('Hapus pengumuman "'+(p.judul||'Pengumuman')+'"?'))return;db.pengumuman.splice(i,1);save();toast('Pengumuman dihapus!');};
 
-        window.closeModal = (id) => {
-            const el = document.getElementById(id);
-            if (el) el.classList.add('hidden');
-        };
-
-        window.toggleSidebar = (show) => {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            if (show) {
-                sidebar.classList.remove('-translate-x-full');
-                overlay.classList.remove('hidden');
-            } else {
-                sidebar.classList.add('-translate-x-full');
-                overlay.classList.add('hidden');
-            }
-        };
-
-        function clearSubscriptions() {
-            state.unsubs.forEach((unsub) => {
-                try { unsub(); } catch (_) {}
-            });
-            state.unsubs = [];
-        }
-
-        function subscribeRoleData(role, uid) {
-            clearSubscriptions();
-            const db = state.db;
-
-            state.unsubs.push(onSnapshot(collection(db, 'pengumuman'), (snap) => {
-                state.pengumuman = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                if (state.profile) renderTab();
-            }, (err) => console.error('Error pengumuman:', err)));
-
-            state.unsubs.push(onSnapshot(collection(db, 'santri'), (snap) => {
-                const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                if (role === 'admin') state.santri = all;
-                else if (role === 'guru') state.santri = all.filter((s) => s.guruId === uid);
-                else state.santri = all.filter((s) => s.ortuId === uid);
-                if (state.profile) renderTab();
-            }, (err) => console.error('Error santri:', err)));
-
-            state.unsubs.push(onSnapshot(collection(db, 'riwayat'), (snap) => {
-                state.riwayat = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                if (state.profile) renderTab();
-            }, (err) => console.error('Error riwayat:', err)));
-
-            if (role === 'admin' || role === 'ortu') {
-                state.unsubs.push(onSnapshot(collection(db, 'tagihan'), (snap) => {
-                    state.tagihan = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                    if (state.profile) renderTab();
-                }, (err) => console.error('Error tagihan:', err)));
-            }
-
-            if (role === 'admin') {
-                state.unsubs.push(onSnapshot(collection(db, 'users'), (snap) => {
-                    state.users = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                    if (state.profile) renderTab();
-                }, (err) => console.error('Error users:', err)));
-            }
-        }
-
-        function getNav() {
-            const role = state.profile?.role;
-            if (role === 'admin') {
-                return [
-                    { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
-                    { id: 'santri', label: 'Data Santri', icon: 'fa-children' },
-                    { id: 'riwayat', label: 'Riwayat Ngaji', icon: 'fa-book-open-reader' },
-                    { id: 'tagihan', label: 'Tagihan SPP', icon: 'fa-receipt' },
-                    { id: 'pemberitahuan', label: 'Pemberitahuan', icon: 'fa-bullhorn' },
-                    { id: 'akun', label: 'Kelola Akun', icon: 'fa-users-gear' }
-                ];
-            }
-            if (role === 'guru') {
-                return [
-                    { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
-                    { id: 'santri', label: 'Santri Saya', icon: 'fa-children' },
-                    { id: 'riwayat', label: 'Riwayat Ngaji', icon: 'fa-book-open-reader' },
-                    { id: 'pemberitahuan', label: 'Pemberitahuan', icon: 'fa-bullhorn' }
-                ];
-            }
-            return [
-                { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
-                { id: 'santri', label: 'Anak Saya', icon: 'fa-children' },
-                { id: 'riwayat', label: 'Riwayat Ngaji', icon: 'fa-book-open-reader' },
-                { id: 'tagihan', label: 'Tagihan SPP', icon: 'fa-receipt' },
-                { id: 'pemberitahuan', label: 'Pemberitahuan', icon: 'fa-bullhorn' }
-            ];
-        }
-
-        function renderNav() {
-            const nav = document.getElementById('sidebar-nav');
-            const items = getNav();
-            nav.innerHTML = items.map((item) => {
-                const active = state.activeTab === item.id;
-                return `
-                    <button onclick="switchTab('${item.id}')"
-                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-emerald-700 text-white shadow-sm' : 'text-emerald-100 hover:bg-emerald-800/70'}">
-                        <i class="fa-solid ${item.icon} w-5 text-center"></i>
-                        <span>${item.label}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        window.switchTab = (tabId) => {
-            state.activeTab = tabId;
-            renderNav();
-            renderTab();
-            toggleSidebar(false);
-        };
-
-        function renderTab() {
-            const main = document.getElementById('main-content');
-            const role = state.profile?.role;
-            const isAdmin = role === 'admin';
-            const isGuru = role === 'guru';
-            const isOrtu = role === 'ortu';
-            const mySantriIds = new Set(state.santri.map((s) => s.id));
-            const visibleRiwayat = isAdmin ? state.riwayat : state.riwayat.filter((r) => mySantriIds.has(r.santriId));
-            const visibleTagihan = isAdmin ? state.tagihan : state.tagihan.filter((t) => mySantriIds.has(t.santriId));
-            const santriName = (id) => state.santri.find((s) => s.id === id)?.nama || 'Santri';
-            const guruName = (id) => state.users.find((u) => u.id === id)?.name || (id ? 'Guru' : 'Belum ditentukan');
-
-            if (state.activeTab === 'dashboard') {
-                document.getElementById('page-title').textContent = 'Dashboard';
-                document.getElementById('page-subtitle').textContent = `Ringkasan TPQ Darussalam (${role})`;
-                const belumLunas = visibleTagihan.filter((t) => t.status !== 'Lunas').length;
-                main.innerHTML = `
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-                            <p class="text-xs text-gray-500 font-medium">${isAdmin ? 'Total Santri' : (isGuru ? 'Santri Bimbingan' : 'Anak Terdaftar')}</p>
-                            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${state.santri.length}</p>
-                        </div>
-                        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-                            <p class="text-xs text-gray-500 font-medium">Riwayat Ngaji</p>
-                            <p class="text-2xl font-extrabold text-teal-700 mt-1">${visibleRiwayat.length}</p>
-                        </div>
-                        ${!isGuru ? `
-                        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-                            <p class="text-xs text-gray-500 font-medium">Tagihan Belum Lunas</p>
-                            <p class="text-2xl font-extrabold text-amber-600 mt-1">${belumLunas}</p>
-                        </div>` : ''}
-                        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-                            <p class="text-xs text-gray-500 font-medium">Pemberitahuan</p>
-                            <p class="text-2xl font-extrabold text-emerald-600 mt-1">${state.pengumuman.length}</p>
-                        </div>
-                    </div>
-                    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-                        <h3 class="font-bold text-gray-800 mb-3">Pengumuman Terbaru</h3>
-                        ${[...state.pengumuman].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 3).map((p) => `
-                            <div class="py-3 border-b last:border-0 border-gray-100">
-                                <p class="text-xs text-gray-400">${escapeHtml(p.tanggal || '')}</p>
-                                <p class="font-semibold text-gray-800 text-sm">${escapeHtml(p.judul)}</p>
-                                <p class="text-xs text-gray-600 mt-0.5">${escapeHtml(p.isi)}</p>
-                            </div>
-                        `).join('') || '<p class="text-sm text-gray-400">Belum ada pengumuman.</p>'}
-                    </div>
-                `;
-                return;
-            }
-
-            if (state.activeTab === 'pemberitahuan') {
-                document.getElementById('page-title').textContent = 'Pemberitahuan';
-                document.getElementById('page-subtitle').textContent = isAdmin ? 'Kirim pengumuman ke seluruh orang tua' : 'Pengumuman resmi dari Admin';
-                const list = [...state.pengumuman].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-                main.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-bold text-gray-800">Daftar Pemberitahuan</h3>
-                            ${isAdmin ? `<button onclick="openModal('modal-pengumuman')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Tulis Pemberitahuan</button>` : ''}
-                        </div>
-                        <div class="space-y-3">
-                            ${list.map((item) => `
-                                <div class="p-4 rounded-xl border border-gray-100 bg-cream/60 flex justify-between gap-3">
-                                    <div>
-                                        <p class="text-xs text-gray-400">${escapeHtml(item.tanggal || '')}</p>
-                                        <h4 class="font-bold text-gray-800">${escapeHtml(item.judul)}</h4>
-                                        <p class="text-sm text-gray-600 mt-1 whitespace-pre-line">${escapeHtml(item.isi)}</p>
-                                    </div>
-                                    ${isAdmin ? `<button onclick="deletePengumuman('${item.id}')" class="text-red-600 hover:bg-red-50 p-2 rounded-lg"><i class="fa-solid fa-trash"></i></button>` : ''}
-                                </div>
-                            `).join('') || '<p class="text-sm text-gray-400 text-center py-8">Belum ada pemberitahuan.</p>'}
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            if (state.activeTab === 'riwayat') {
-                document.getElementById('page-title').textContent = 'Riwayat Ngaji';
-                document.getElementById('page-subtitle').textContent = isGuru ? 'Catat perkembangan mengaji santri' : 'Catatan perkembangan mengaji';
-                const list = [...visibleRiwayat].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-                main.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-bold text-gray-800">Daftar Riwayat (${list.length})</h3>
-                            ${isGuru ? `<button onclick="openRiwayatModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Catat Ngaji</button>` : ''}
-                        </div>
-                        <div class="space-y-2.5">
-                            ${list.map((r) => `
-                                <div class="p-3.5 rounded-xl border border-gray-100 flex justify-between items-start gap-3">
-                                    <div>
-                                        <p class="font-semibold text-gray-800 text-sm">${escapeHtml(santriName(r.santriId))} • ${escapeHtml(r.bacaan)} (${escapeHtml(r.halaman)})</p>
-                                        <p class="text-xs text-gray-500 mt-0.5">${escapeHtml(r.tanggal || '')} • ${escapeHtml(r.catatan || '-')}</p>
-                                    </div>
-                                    <div class="flex items-center gap-2 shrink-0">
-                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${r.nilai === 'Lancar' ? 'bg-emerald-100 text-emerald-700' : (r.nilai === 'Cukup' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700')}">${escapeHtml(r.nilai)}</span>
-                                        ${isAdmin ? `<button onclick="deleteRiwayat('${r.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
-                                    </div>
-                                </div>
-                            `).join('') || '<p class="text-sm text-gray-400 text-center py-8">Belum ada riwayat ngaji.</p>'}
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            if (state.activeTab === 'tagihan' && (isAdmin || isOrtu)) {
-                document.getElementById('page-title').textContent = 'Tagihan SPP';
-                document.getElementById('page-subtitle').textContent = isAdmin ? 'Kelola tagihan SPP / Infaq santri' : 'Status pembayaran SPP anak Anda';
-                const list = [...visibleTagihan].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-                main.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-bold text-gray-800">Daftar Tagihan (${list.length})</h3>
-                            ${isAdmin ? `<button onclick="openTagihanModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Buat Tagihan</button>` : ''}
-                        </div>
-                        <div class="space-y-2.5">
-                            ${list.map((t) => `
-                                <div class="p-3.5 rounded-xl border border-gray-100 flex flex-wrap justify-between items-center gap-3">
-                                    <div>
-                                        <p class="font-semibold text-gray-800 text-sm">${escapeHtml(t.judul)} — ${escapeHtml(santriName(t.santriId))}</p>
-                                        <p class="text-xs text-gray-500 mt-0.5">${formatRupiah(t.nominal)}</p>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${t.status === 'Lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${escapeHtml(t.status)}</span>
-                                        ${isAdmin ? `
-                                            <button onclick="toggleTagihanStatus('${t.id}', '${t.status}')" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">${t.status === 'Lunas' ? 'Batal Lunas' : 'Tandai Lunas'}</button>
-                                            <button onclick="deleteTagihan('${t.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash text-xs"></i></button>
-                                        ` : ''}
-                                    </div>
-                                </div>
-                            `).join('') || '<p class="text-sm text-gray-400 text-center py-8">Belum ada tagihan.</p>'}
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            if (state.activeTab === 'akun' && isAdmin) {
-                document.getElementById('page-title').textContent = 'Kelola Akun';
-                document.getElementById('page-subtitle').textContent = 'Daftar dokumen users di Firestore (tambah akun baru via Firebase Console)';
-                main.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                        <h3 class="font-bold text-gray-800 mb-3">Daftar Pengguna (${state.users.length})</h3>
-                        <div class="space-y-2.5">
-                            ${state.users.map((u) => `
-                                <div class="p-3.5 rounded-xl border border-gray-100 flex flex-wrap justify-between items-center gap-2">
-                                    <div>
-                                        <p class="font-semibold text-gray-800 text-sm">${escapeHtml(u.name || u.username || u.id)}</p>
-                                        <p class="text-xs text-gray-500">UID: <span class="font-mono">${escapeHtml(u.id)}</span></p>
-                                    </div>
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 uppercase">${escapeHtml(u.role)}</span>
-                                </div>
-                            `).join('') || '<p class="text-sm text-gray-400 text-center py-8">Belum ada data akun.</p>'}
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            document.getElementById('page-title').textContent = 'Data Santri';
-            document.getElementById('page-subtitle').textContent = 'Data tersinkronisasi dengan Firestore';
-            main.innerHTML = `
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="font-bold text-gray-800">Daftar Santri (${state.santri.length})</h3>
-                        ${(isAdmin || isOrtu) ? `<button onclick="openSantriModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Tambah Santri</button>` : ''}
-                    </div>
-                    <div class="space-y-2.5">
-                        ${state.santri.map((s) => `
-                            <div class="p-3.5 rounded-xl border border-gray-100 flex flex-wrap justify-between items-center gap-2">
-                                <div>
-                                    <p class="font-semibold text-gray-800">${escapeHtml(s.nama)}</p>
-                                    <p class="text-xs text-gray-500">${escapeHtml(s.ttl || '-')} • ${escapeHtml(s.alamat || '-')}${isAdmin ? ` • Guru: ${escapeHtml(guruName(s.guruId))}` : ''}</p>
-                                </div>
-                                ${isAdmin ? `
-                                    <div class="flex gap-1.5">
-                                        <button onclick="openSantriModal('${s.id}')" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">Edit</button>
-                                        <button onclick="deleteSantri('${s.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash text-xs"></i></button>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        `).join('') || '<p class="text-sm text-gray-400 text-center py-8">Tidak ada data santri untuk akun ini.</p>'}
-                    </div>
-                </div>
-            `;
-        }
-
-        // ==================== FORM HANDLERS ====================
-        document.getElementById('form-pengumuman').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!state.enabled || state.profile?.role !== 'admin') return;
-            const now = new Date();
-            await setDoc(doc(state.db, 'pengumuman', `p-${Date.now()}`), {
-                judul: document.getElementById('pengumuman-judul').value.trim(),
-                isi: document.getElementById('pengumuman-isi').value.trim(),
-                tanggal: now.toISOString().slice(0, 10),
-                createdAt: now.toISOString(),
-                authorId: state.profile.id
-            });
-            document.getElementById('form-pengumuman').reset();
-            closeModal('modal-pengumuman');
-            showToast('Pemberitahuan dikirim.');
-        });
-
-        window.deletePengumuman = async (id) => {
-            if (!state.enabled || state.profile?.role !== 'admin') return;
-            await deleteDoc(doc(state.db, 'pengumuman', id));
-            showToast('Pemberitahuan dihapus.');
-        };
-
-        window.openSantriModal = (id = '') => {
-            const isAdmin = state.profile?.role === 'admin';
-            const form = document.getElementById('form-santri');
-            form.reset();
-            document.getElementById('santri-id').value = id;
-            document.getElementById('modal-santri-title').textContent = id ? 'Edit Data Santri' : 'Tambah Data Santri';
-            document.getElementById('santri-admin-fields').classList.toggle('hidden', !isAdmin);
-
-            if (isAdmin) {
-                const guruSelect = document.getElementById('santri-guru-id');
-                const gurus = state.users.filter((u) => u.role === 'guru');
-                guruSelect.innerHTML = `<option value="">-- Belum ditentukan --</option>` + gurus.map((g) => `<option value="${g.id}">${escapeHtml(g.name || g.username)}</option>`).join('');
-            }
-
-            if (id) {
-                const s = state.santri.find((x) => x.id === id);
-                if (s) {
-                    document.getElementById('santri-nama').value = s.nama || '';
-                    document.getElementById('santri-ttl').value = s.ttl || '';
-                    document.getElementById('santri-alamat').value = s.alamat || '';
-                    if (isAdmin) {
-                        document.getElementById('santri-ortu-id').value = s.ortuId || '';
-                        document.getElementById('santri-guru-id').value = s.guruId || '';
-                    }
-                }
-            }
-            openModal('modal-santri');
-        };
-
-        document.getElementById('form-santri').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!state.enabled) return;
-            const id = document.getElementById('santri-id').value;
-            const isAdmin = state.profile?.role === 'admin';
-            const payload = {
-                nama: document.getElementById('santri-nama').value.trim(),
-                ttl: document.getElementById('santri-ttl').value.trim(),
-                alamat: document.getElementById('santri-alamat').value.trim(),
-                ortuId: isAdmin ? document.getElementById('santri-ortu-id').value.trim() : state.profile.id,
-                guruId: isAdmin ? document.getElementById('santri-guru-id').value : ''
-            };
-            if (id && isAdmin) await updateDoc(doc(state.db, 'santri', id), payload);
-            else await setDoc(doc(state.db, 'santri', `s-${Date.now()}`), payload);
-            closeModal('modal-santri');
-            showToast('Data santri tersimpan.');
-        });
-
-        window.deleteSantri = async (id) => {
-            if (!state.enabled || state.profile?.role !== 'admin') return;
-            await deleteDoc(doc(state.db, 'santri', id));
-            showToast('Data santri dihapus.');
-        };
-
-        window.openRiwayatModal = () => {
-            const sel = document.getElementById('riwayat-santri-id');
-            sel.innerHTML = state.santri.map((s) => `<option value="${s.id}">${escapeHtml(s.nama)}</option>`).join('');
-            document.getElementById('form-riwayat').reset();
-            openModal('modal-riwayat');
-        };
-
-        document.getElementById('form-riwayat').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!state.enabled || state.profile?.role !== 'guru') return;
-            const now = new Date();
-            await setDoc(doc(state.db, 'riwayat', `r-${Date.now()}`), {
-                santriId: document.getElementById('riwayat-santri-id').value,
-                guruId: state.profile.id,
-                bacaan: document.getElementById('riwayat-bacaan').value.trim(),
-                halaman: document.getElementById('riwayat-halaman').value.trim(),
-                nilai: document.getElementById('riwayat-nilai').value,
-                catatan: document.getElementById('riwayat-catatan').value.trim(),
-                tanggal: now.toISOString().slice(0, 10),
-                createdAt: now.toISOString()
-            });
-            closeModal('modal-riwayat');
-            showToast('Riwayat ngaji tersimpan.');
-        });
-
-        window.deleteRiwayat = async (id) => {
-            if (!state.enabled || state.profile?.role !== 'admin') return;
-            await deleteDoc(doc(state.db, 'riwayat', id));
-            showToast('Riwayat dihapus.');
-        };
-
-        window.openTagihanModal = () => {
-            const sel = document.getElementById('tagihan-santri-id');
-            sel.innerHTML = state.santri.map((s) => `<option value="${s.id}">${escapeHtml(s.nama)}</option>`).join('');
-            document.getElementById('form-tagihan').reset();
-            openModal('modal-tagihan');
-        };
-
-        document.getElementById('form-tagihan').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!state.enabled || state.profile?.role !== 'admin') return;
-            await setDoc(doc(state.db, 'tagihan', `t-${Date.now()}`), {
-                santriId: document.getElementById('tagihan-santri-id').value,
-                judul: document.getElementById('tagihan-judul').value.trim(),
-                nominal: Number(document.getElementById('tagihan-nominal').value),
-                status: 'Belum Lunas',
-                createdAt: new Date().toISOString()
-            });
-            closeModal('modal-tagihan');
-            showToast('Tagihan SPP dibuat.');
-        });
-
-        window.toggleTagihanStatus = async (id, current) => {
-            if (!state.enabled || state.profile?.role !== 'admin') return;
-            await updateDoc(doc(state.db, 'tagihan', id), { status: current === 'Lunas' ? 'Belum Lunas' : 'Lunas' });
-            showToast('Status tagihan diperbarui.');
-        };
-
-        window.deleteTagihan = async (id) => {
-            if (!state.enabled || state.profile?.role !== 'admin') return;
-            await deleteDoc(doc(state.db, 'tagihan', id));
-            showToast('Tagihan dihapus.');
-        };
-
-        // ==================== AUTH & INIT ====================
-        window.logout = async () => {
-            clearSubscriptions();
-            if (state.auth) await signOut(state.auth);
-        };
-
-        document.getElementById('form-login').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const errEl = document.getElementById('login-error');
-            errEl.classList.add('hidden');
-            if (!state.enabled) {
-                errEl.textContent = 'Konfigurasi Firebase belum diisi dengan benar.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            const email = document.getElementById('login-email').value.trim();
-            const pass = document.getElementById('login-password').value;
-            try {
-                await signInWithEmailAndPassword(state.auth, email, pass);
-            } catch (err) {
-                errEl.textContent = 'Login gagal: periksa email dan password Anda.';
-                errEl.classList.remove('hidden');
-            }
-        });
-
-        const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('GANTI_');
-        if (!isConfigured) {
-            document.getElementById('config-warning').classList.remove('hidden');
-        } else {
-            const app = initializeApp(firebaseConfig);
-            state.auth = getAuth(app);
-            state.db = getFirestore(app);
-            state.enabled = true;
-
-            onAuthStateChanged(state.auth, async (user) => {
-                if (!user) {
-                    clearSubscriptions();
-                    state.profile = null;
-                    document.getElementById('app-view').classList.add('hidden');
-                    document.getElementById('login-view').classList.remove('hidden');
-                    return;
-                }
-
-                try {
-                    const snap = await getDoc(doc(state.db, 'users', user.uid));
-                    if (!snap.exists()) {
-                        showToast('Profil akun tidak ditemukan di Firestore users/' + user.uid, 'error');
-                        await signOut(state.auth);
-                        return;
-                    }
-                    state.profile = { id: user.uid, email: user.email, ...snap.data() };
-                    state.activeTab = 'dashboard';
-
-                    document.getElementById('sidebar-role').textContent = state.profile.role || '-';
-                    document.getElementById('role-badge').textContent = state.profile.role || 'USER';
-                    document.getElementById('sidebar-user-name').textContent = state.profile.name || state.profile.username || 'Pengguna';
-                    document.getElementById('sidebar-user-email').textContent = state.profile.email || '';
-
-                    document.getElementById('login-view').classList.add('hidden');
-                    document.getElementById('app-view').classList.remove('hidden');
-
-                    renderNav();
-                    renderTab();
-                    subscribeRoleData(state.profile.role, user.uid);
-                } catch (err) {
-                    console.error(err);
-                    showToast('Gagal memuat profil akun dari Firestore.', 'error');
-                }
-            });
-        }
-    </script>
+// === REALTIME DARI FIREBASE ===
+onSnapshot(docRef, (snap)=>{
+  if(snap.exists()){
+    let data=snap.data();
+    db={santri:data.santri||[], akun:data.akun||[{role:"admin",nama:"Admin",user:"admin",pass:"1234"}], tagihan:data.tagihan||[], pengumuman:data.pengumuman||[]};
+  } else {
+    setDoc(docRef, db);
+  }
+  if(isFirstLoad){
+    isFirstLoad=false;
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('login-view').classList.remove('hidden');
+  }
+  if(currentUser){
+    // update currentUser kalau akunnya diedit admin
+    let updated=db.akun.find(a=>a.user==currentUser.user);
+    if(updated) currentUser=updated;
+    render();
+  }
+}, (err)=>{
+  document.getElementById('loading').innerHTML='<p class="text-red-600 text-sm px-6 text-center">Gagal konek Firebase: '+err.message+'<br>Cek Rules Firestore sudah allow read, write.</p>';
+});
+</script>
 </body>
 </html>
