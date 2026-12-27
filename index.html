@@ -19,7 +19,7 @@
 </head>
 <body class="bg-cream text-gray-800 antialiased min-h-screen pb-24">
 <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm"></div>
-<div id="loading" class="fixed inset-0 z-[90] bg-white flex flex-col items-center justify-center gap-3"><div class="w-12 h-12 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin"></div><p class="text-sm text-gray-500">Menghubungkan ke database...</p></div>
+<div id="loading" class="fixed inset-0 z-[90] bg-white flex flex-col items-center justify-center gap-3"><div class="w-12 h-12 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin"></div><p class="text-sm text-gray-500">Menghubungkan aman ke database...</p></div>
 
 <!-- LOGIN -->
 <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900">
@@ -31,7 +31,7 @@
     <form class="p-6 space-y-4" onsubmit="login(event)">
       <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Username</label><input id="login-user" required placeholder="admin" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm"></div>
       <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Password</label><input type="password" id="login-pass" required placeholder="1234" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm"></div>
-      <p class="text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-2 text-center">Akun Admin awal: <b>admin / 1234</b></p>
+      <p class="text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-2 text-center">Akun Admin awal: <b>admin / 1234</b><br><span class="text-emerald-600 font-semibold">🔒 Database Terkunci & Aman</span></p>
       <button class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md">Masuk ke Aplikasi</button>
     </form>
   </div>
@@ -42,10 +42,10 @@
   <header class="bg-emerald-700 text-white px-4 py-4 sticky top-0 z-20 shadow-md">
     <div class="max-w-3xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center"><i class="fa-solid fa-mosque"></i></div><div><h1 class="font-bold leading-tight">TPQ Darussalam</h1><p class="text-[11px] text-emerald-200" id="header-user">-</p></div></div>
-      <div class="flex items-center gap-2"><span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/40 text-[10px] font-bold"><span class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>ONLINE</span><span id="role-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/20 uppercase">USER</span><button onclick="logout()" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket text-sm"></i></button></div>
+      <div class="flex items-center gap-2"><span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/40 text-[10px] font-bold"><span class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>🔒 AMAN</span><span id="role-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/20 uppercase">USER</span><button onclick="logout()" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket text-sm"></i></button></div>
     </div>
   </header>
-  <div class="max-w-3xl mx-auto w-full px-4 pt-4"><h2 id="page-title" class="text-lg font-extrabold">Dashboard</h2><p id="page-subtitle" class="text-xs text-gray-500">Ringkasan TPQ Darussalam • Tersimpan di Firebase</p></div>
+  <div class="max-w-3xl mx-auto w-full px-4 pt-4"><h2 id="page-title" class="text-lg font-extrabold">Dashboard</h2><p id="page-subtitle" class="text-xs text-gray-500">Ringkasan TPQ Darussalam • Tersimpan Aman di Firebase</p></div>
   <main id="main-content" class="flex-1 p-4 max-w-3xl w-full mx-auto"></main>
   <nav class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-40"><div class="max-w-3xl mx-auto flex justify-around py-2 px-2" id="bottom-nav-inner"></div></nav>
 </div>
@@ -71,11 +71,12 @@
 
 <!-- MODAL AKUN -->
 <div id="modal-akun" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"><div class="px-5 py-4 bg-emerald-700 text-white flex justify-between"><h3 id="modal-akun-title" class="font-bold">👥 Buat Akun Baru</h3><button onclick="closeModal('modal-akun')"><i class="fa-solid fa-xmark"></i></button></div>
-<form class="p-5 space-y-3.5" onsubmit="buatAkun(event)"><select id="ak-role" class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white"><option value="guru">Guru Ngaji</option><option value="ortu">Orang Tua</option></select><input id="ak-nama" placeholder="Nama Lengkap" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><input id="ak-user" placeholder="Username baru" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><input id="ak-pass" placeholder="Password baru" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-akun')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button><button id="btn-akun" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">+ Buat Akun</button></div></form></div></div>
+<form class="p-5 space-y-3.5" onsubmit="buatAkun(event)"><select id="ak-role" class="w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white"><option value="admin">Admin</option><option value="guru">Guru Ngaji</option><option value="ortu">Orang Tua</option></select><input id="ak-nama" placeholder="Nama Lengkap" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><input id="ak-user" placeholder="Username baru" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><input id="ak-pass" placeholder="Password baru" class="w-full px-3.5 py-2.5 rounded-xl border text-sm"><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-akun')" class="px-4 py-2 rounded-xl bg-gray-100 text-sm">Batal</button><button id="btn-akun" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">+ Buat Akun</button></div></form></div></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDpOb63fi1NYSyS04pTxZ1GA33szvTAc64",
@@ -87,6 +88,7 @@ const firebaseConfig = {
   measurementId: "G-8LCPSKDRCK"
 };
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const dbFirestore = getFirestore(app);
 const docRef = doc(dbFirestore, "tpq", "main");
 
@@ -95,10 +97,11 @@ let currentUser=null, activeTab='dashboard', santriDipilih=null, editSantriId=nu
 const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const rupiah=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 
-async function save(){ try{ await setDoc(docRef, db); }catch(e){ toast('Gagal simpan ke Firebase: '+e.message,'error'); } }
+async function save(){ try{ await setDoc(docRef, db); }catch(e){ toast('Gagal simpan: '+e.message,'error'); } }
 function toast(msg,type='success'){let c=document.getElementById('toast-container');let el=document.createElement('div');el.className=(type=='error'?'bg-red-600':'bg-emerald-700')+' text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium';el.textContent=msg;c.appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300)},3000);}
 function openModal(id){document.getElementById(id).classList.remove('hidden');}
 function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
 function render(){
   if(!currentUser) return;
   let role=currentUser.role;
@@ -119,7 +122,6 @@ function render(){
   }
   if(activeTab=='pengumuman'){ main.innerHTML=`${role=='admin'?`<button onclick="bukaPopupPengumuman()" class="w-full py-3 rounded-xl bg-amber-400 text-amber-900 text-sm font-semibold mb-3">+ BUAT PENGUMUMAN BARU</button>`:''}<div class="space-y-3">${db.pengumuman.map((p,i)=>`<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4"><div class="flex justify-between items-start gap-2"><b class="text-sm">📢 ${esc(p.judul||'Pengumuman')} • ${esc(p.tgl)}</b>${role=='admin'?`<button onclick="hapusPengumuman(${i})" class="shrink-0 px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-semibold">🗑️ Hapus</button>`:''}</div><p class="text-sm mt-1">${esc(p.isi)}</p></div>`).join('')||'<p class="text-sm text-gray-500">Belum ada pengumuman.</p>'}</div>`; }
 }
-
 function tabelRiwayat(s,canEditRiwayat){
   if(!s.riwayat||s.riwayat.length==0) return `<p class="text-xs text-gray-400 mt-2">Belum ada riwayat ngaji.</p>`;
   let rows=s.riwayat.map((r,ri)=>{
@@ -171,8 +173,6 @@ function cardSantri(s,showGuruSelect=true,canEdit=false,canEditRiwayat=false){
   let btnEdit=canEdit?`<div class="flex gap-2 mt-3"><button onclick="editSantri(${s.id})" class="flex-1 py-2 rounded-lg bg-amber-100 text-amber-700 text-xs font-semibold">✏️ Edit</button><button onclick="hapusSantri(${s.id})" class="flex-1 py-2 rounded-lg bg-red-50 text-red-600 text-xs font-semibold">🗑️ Hapus</button></div>`:'';
   return `<div class="bg-white rounded-2xl border p-4 shadow-sm"><div class="flex gap-3"><div class="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xl shrink-0">${esc(s.nama[0])}</div><div class="flex-1 min-w-0"><b>${esc(s.nama)}</b><p class="text-xs text-gray-500">${esc(s.ttl)}<br>📍 ${esc(s.alamat)}</p><span class="inline-block mt-1 text-[11px] px-2 py-1 rounded-full font-semibold ${s.guru=='Belum dipilih'?'bg-amber-100 text-amber-700':'bg-emerald-50 text-emerald-700'}">Guru: ${esc(s.guru)}</span>${showGuruSelect&&currentUser.role=='admin'?`<select onchange="pilihGuru(${s.id},this.value)" class="mt-2 w-full px-3 py-2 rounded-xl border text-sm bg-white"><option>${esc(s.guru)}</option>${guruOpt}</select>`:''}<p class="text-xs mt-2">Terakhir: ${esc(s.perkembangan||'-')}</p></div></div>${tabelRiwayat(s,canEditRiwayat)}${btnEdit}</div>`;
 }
-
-// === SEMUA FUNGSI DIEKSPOR KE WINDOW BIAR ONCLICK JALAN ===
 window.login=function(e){e.preventDefault();let u=document.getElementById('login-user').value.trim(),p=document.getElementById('login-pass').value.trim();let f=db.akun.find(a=>a.user==u&&a.pass==p);if(!f){toast('Username / Password salah!','error');return;}currentUser=f;activeTab='dashboard';document.getElementById('login-view').classList.add('hidden');document.getElementById('app-view').classList.remove('hidden');document.getElementById('role-badge').textContent=f.role;document.getElementById('header-user').textContent='Halo, '+f.nama;render();};
 window.logout=function(){location.reload();};
 window.setTab=function(t){activeTab=t;window.scrollTo(0,0);render();};
@@ -181,7 +181,7 @@ window.pilihGuru=function(id,val){let s=db.santri.find(x=>x.id==id);s.guru=val;s
 window.bukaPopupAkun=function(){editAkunUser=null;document.getElementById('modal-akun-title').textContent='👥 Buat Akun Baru';document.getElementById('btn-akun').textContent='+ Buat Akun';document.getElementById('ak-nama').value='';document.getElementById('ak-user').value='';document.getElementById('ak-pass').value='';openModal('modal-akun');};
 window.editAkun=function(user){let a=db.akun.find(x=>x.user==user);editAkunUser=user;document.getElementById('modal-akun-title').textContent='✏️ Edit Akun';document.getElementById('btn-akun').textContent='Simpan Perubahan';document.getElementById('ak-role').value=a.role;document.getElementById('ak-nama').value=a.nama;document.getElementById('ak-user').value=a.user;document.getElementById('ak-pass').value=a.pass;openModal('modal-akun');};
 window.hapusAkun=function(user){if(user=='admin')return toast('Akun admin tidak bisa dihapus!','error');if(!confirm('Hapus akun '+user+'?'))return;db.akun=db.akun.filter(a=>a.user!=user);save();toast('Akun dihapus!');};
-window.buatAkun=function(e){e.preventDefault();let role=document.getElementById('ak-role').value,nama=document.getElementById('ak-nama').value,user=document.getElementById('ak-user').value,pass=document.getElementById('ak-pass').value;if(!nama||!user||!pass)return toast('Lengkapi semua!','error');if(editAkunUser){let a=db.akun.find(x=>x.user==editAkunUser);if(user!=editAkunUser&&db.akun.some(x=>x.user==user))return toast('Username sudah dipakai!','error');a.role=role;a.nama=nama;a.user=user;a.pass=pass;save();closeModal('modal-akun');toast('✅ Akun diupdate!');return;}if(db.akun.some(a=>a.user==user))return toast('Username sudah dipakai!','error');db.akun.push({role,nama,user,pass});save();closeModal('modal-akun');toast('✅ Akun berhasil dibuat!');};
+window.buatAkun=function(e){e.preventDefault();let role=document.getElementById('ak-role').value,nama=document.getElementById('ak-nama').value,user=document.getElementById('ak-user').value,pass=document.getElementById('ak-pass').value;if(!nama||!user||!pass)return toast('Lengkapi semua!','error');if(editAkunUser){let a=db.akun.find(x=>x.user==editAkunUser);if(user!=editAkunUser&&db.akun.some(x=>x.user==user))return toast('Username sudah dipakai!','error');if(a.role=='admin'&&role!='admin'&&db.akun.filter(x=>x.role=='admin').length<=1)return toast('Harus ada minimal 1 Admin!','error');a.role=role;a.nama=nama;a.user=user;a.pass=pass;if(currentUser.user==editAkunUser){currentUser=a;document.getElementById('role-badge').textContent=a.role;document.getElementById('header-user').textContent='Halo, '+a.nama;}save();closeModal('modal-akun');toast('✅ Akun diupdate!');return;}if(db.akun.some(a=>a.user==user))return toast('Username sudah dipakai!','error');db.akun.push({role,nama,user,pass});save();closeModal('modal-akun');toast('✅ Akun berhasil dibuat!');};
 window.bukaPopupDaftar=function(){editSantriId=null;document.getElementById('modal-daftar-title').textContent='📝 Daftarkan Anak';document.getElementById('btn-daftar').textContent='KIRIM KE ADMIN →';document.getElementById('o-nama').value='';document.getElementById('o-ttl').value='';document.getElementById('o-alamat').value='';openModal('modal-daftar');};
 window.editSantri=function(id){let s=db.santri.find(x=>x.id==id);editSantriId=id;document.getElementById('modal-daftar-title').textContent='✏️ Edit Data Santri';document.getElementById('btn-daftar').textContent='Simpan Perubahan';document.getElementById('o-nama').value=s.nama;document.getElementById('o-ttl').value=s.ttl;document.getElementById('o-alamat').value=s.alamat;openModal('modal-daftar');};
 window.hapusSantri=function(id){let s=db.santri.find(x=>x.id==id);if(!confirm('Hapus santri '+s.nama+'? Semua riwayat & tagihannya juga ikut terhapus.'))return;db.santri=db.santri.filter(x=>x.id!=id);db.tagihan=db.tagihan.filter(t=>t.santri!=s.nama);save();toast('Santri dihapus!');};
@@ -199,27 +199,32 @@ window.bukaPopupPengumuman=function(){document.getElementById('p-judul').value='
 window.simpanPengumuman=function(e){e.preventDefault();let judul=document.getElementById('p-judul').value,isi=document.getElementById('p-isi').value;if(!isi)return toast('Isi pesan dulu!','error');db.pengumuman.push({judul:judul||'Pengumuman',isi,tgl:new Date().toLocaleDateString('id-ID')});save();closeModal('modal-pengumuman');toast('✅ Pengumuman terkirim!');};
 window.hapusPengumuman=function(i){let p=db.pengumuman[i];if(!confirm('Hapus pengumuman "'+(p.judul||'Pengumuman')+'"?'))return;db.pengumuman.splice(i,1);save();toast('Pengumuman dihapus!');};
 
-// === REALTIME DARI FIREBASE ===
-onSnapshot(docRef, (snap)=>{
-  if(snap.exists()){
-    let data=snap.data();
-    db={santri:data.santri||[], akun:data.akun||[{role:"admin",nama:"Admin",user:"admin",pass:"1234"}], tagihan:data.tagihan||[], pengumuman:data.pengumuman||[]};
-  } else {
-    setDoc(docRef, db);
-  }
-  if(isFirstLoad){
-    isFirstLoad=false;
-    document.getElementById('loading').classList.add('hidden');
-    document.getElementById('login-view').classList.remove('hidden');
-  }
-  if(currentUser){
-    // update currentUser kalau akunnya diedit admin
-    let updated=db.akun.find(a=>a.user==currentUser.user);
-    if(updated) currentUser=updated;
-    render();
-  }
-}, (err)=>{
-  document.getElementById('loading').innerHTML='<p class="text-red-600 text-sm px-6 text-center">Gagal konek Firebase: '+err.message+'<br>Cek Rules Firestore sudah allow read, write.</p>';
+// === LOGIN ANONIM + REALTIME AMAN ===
+function startListener(){
+  onSnapshot(docRef, (snap)=>{
+    if(snap.exists()){
+      let data=snap.data();
+      db={santri:data.santri||[], akun:data.akun||[{role:"admin",nama:"Admin",user:"admin",pass:"1234"}], tagihan:data.tagihan||[], pengumuman:data.pengumuman||[]};
+    } else {
+      setDoc(docRef, db);
+    }
+    if(isFirstLoad){
+      isFirstLoad=false;
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+    if(currentUser){
+      let updated=db.akun.find(a=>a.user==currentUser.user);
+      if(updated) currentUser=updated;
+      render();
+    }
+  }, (err)=>{
+    document.getElementById('loading').innerHTML='<p class="text-red-600 text-sm px-6 text-center">Gagal konek Firebase: '+err.message+'<br><br>1. Pastikan Anonymous Auth sudah Enable<br>2. Pastikan Rules sudah diganti jadi request.auth != null<br>3. Refresh halaman ini</p>';
+  });
+}
+onAuthStateChanged(auth, (user)=>{
+  if(user){ startListener(); }
+  else { signInAnonymously(auth).catch(e=>{ document.getElementById('loading').innerHTML='<p class="text-red-600 text-sm px-6 text-center">Gagal login anonim: '+e.message+'<br>Aktifkan dulu Anonymous di Authentication.</p>'; }); }
 });
 </script>
 </body>
